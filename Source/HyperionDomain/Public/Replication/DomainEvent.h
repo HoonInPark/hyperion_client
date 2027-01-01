@@ -5,7 +5,9 @@
 #include "AntiGravity/AntiGravityModel.h"
 #include "Core/DomainExport.h"
 #include "Core/DomainIds.h"
+#include "Faction/FactionModel.h"
 #include "Gravity/GravityModel.h"
+#include "LaserSniper/LaserSniperModel.h"
 #include "Locomotion/LocomotionModel.h"
 #include "Replication/PlayerCommand.h"
 #include "Thruster/ThrusterModel.h"
@@ -29,6 +31,15 @@ enum class DomainEventKind : std::uint8_t {
   ShotResolved,
   CombatantDamaged,
   CombatantEliminated,
+  CombatantDownedDbno,
+  CombatantCaptured,
+  BiometricWeaponUnlocked,
+  BiometricWeaponBricked,
+  FriendlyFireDenialKill,
+  AllyRescued,
+  LaserChargeTierChanged,
+  OpticalShroudChanged,
+  ThermalSpikeDetected,
   CommandAcknowledged,
   CommandRejected,
   CommandTimedOut,
@@ -65,6 +76,11 @@ struct HYPERIONDOMAIN_API DomainEvent {
   ProjectileGravityMode projectile_gravity_mode = ProjectileGravityMode::AffectedByGravity;
   HitResolutionOutcome hit_outcome = HitResolutionOutcome::Missed;
   HitZone hit_zone = HitZone::None;
+  WeaponCategory weapon_category = WeaponCategory::ConventionalRifle;
+  BiometricLockPhase biometric_lock_phase = BiometricLockPhase::None;
+  LaserChargeTier laser_charge_tier = LaserChargeTier::Idle;
+  OpticalShroudState optical_shroud_state = OpticalShroudState::Uncovered;
+  ThermalDetectionBand thermal_detection_band = ThermalDetectionBand::Undetected;
   DiscreteActionKind action_kind = DiscreteActionKind::ReloadThrusterCartridge;
   CommandRejectionReason rejection_reason = CommandRejectionReason::None;
 };

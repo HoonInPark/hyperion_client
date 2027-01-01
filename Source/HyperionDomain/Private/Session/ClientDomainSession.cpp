@@ -4,7 +4,10 @@
 #include <utility>
 
 #include "AntiGravity/StandardAntiGravityPolicy.h"
+#include "Capture/StandardCapturePolicy.h"
+#include "Faction/StandardFactionCombatPolicy.h"
 #include "Gravity/StandardGravityPolicy.h"
+#include "LaserSniper/StandardLaserSniperPolicy.h"
 #include "Locomotion/StandardLocomotionModePolicy.h"
 #include "Replication/NullMovementPredictor.h"
 #include "Thruster/StandardThrusterPolicy.h"
@@ -20,7 +23,10 @@ ClientDomainSession::ClientDomainSession(
     std::shared_ptr<IAntiGravityPolicy> anti_gravity_policy,
     std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy,
     std::shared_ptr<IThrusterPolicy> thruster_policy,
-    std::shared_ptr<IMovementPredictor> movement_predictor)
+    std::shared_ptr<IMovementPredictor> movement_predictor,
+    std::shared_ptr<IFactionCombatPolicy> faction_combat_policy,
+    std::shared_ptr<ICapturePolicy> capture_policy,
+    std::shared_ptr<ILaserSniperPolicy> laser_sniper_policy)
     : local_player_id_(local_player_id),
       config_(config),
       command_dispatcher_(std::move(command_dispatcher)),
@@ -35,6 +41,12 @@ ClientDomainSession::ClientDomainSession(
                                        : std::make_shared<StandardThrusterPolicy>()),
       movement_predictor_(movement_predictor ? std::move(movement_predictor)
                                              : std::make_shared<NullMovementPredictor>()),
+      faction_combat_policy_(faction_combat_policy ? std::move(faction_combat_policy)
+                                                   : std::make_shared<StandardFactionCombatPolicy>()),
+      capture_policy_(capture_policy ? std::move(capture_policy)
+                                     : std::make_shared<StandardCapturePolicy>()),
+      laser_sniper_policy_(laser_sniper_policy ? std::move(laser_sniper_policy)
+                                               : std::make_shared<StandardLaserSniperPolicy>()),
       snapshot_buffer_(config_.snapshot_buffer_capacity) {}
 
 auto ClientDomainSession::SetLocalPlayerId(EntityId local_player_id) -> void {
@@ -144,63 +156,187 @@ auto ClientDomainSession::SubmitPlayerInput(
   cmd.orientation = local_orientation_;
   cmd.aim_origin_cm = raw_input.aim_origin_cm;
   cmd.aim_direction = raw_input.aim_direction;
-  cmd.movement = locomotion_mode_policy_->SanitizeMovementInput(
-      control_mode,
-      raw_input,
-      local_player->thruster,
-      *thruster_policy_,
-      config_.anti_gravity_rules);
+  cmd.interaction_target_id = raw_input.interaction_target_id;
   cmd.thruster_maneuver = raw_input.thruster_maneuver;
   cmd.thruster_duration_ms = raw_input.thruster_duration_ms;
   cmd.weapon_id = raw_input.weapon_id;
-  cmd.fire_requested = raw_input.fire_pressed;
 
   bool started_reload = false;
-  if (raw_input.reload_thruster_pressed) {
-    const ThrusterReloadCheck check = thruster_policy_->CanReloadCartridge(
-        local_player->thruster,
-        pending_tracker_.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
-    if (check == ThrusterReloadCheck::Allowed) {
-      started_reload = pending_tracker_.TryBeginAction(
-          DiscreteActionKind::ReloadThrusterCartridge,
-          sequence,
-          client_time_ms,
-          config_.pending_command_timeout_ms);
-      cmd.reload_thruster_requested = started_reload;
-    } else {
-      result.blocked_reload_reason = check;
-    }
-  }
-
   bool started_grenade = false;
-  if (raw_input.throw_anti_gravity_grenade_pressed) {
-    const GrenadeThrowCheck check = anti_gravity_policy_->CanThrowGrenade(
-        local_player->grenade_inventory,
-        pending_tracker_.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
-    if (check == GrenadeThrowCheck::Allowed) {
-      started_grenade = pending_tracker_.TryBeginAction(
-          DiscreteActionKind::ThrowAntiGravityGrenade,
-          sequence,
-          client_time_ms,
-          config_.pending_command_timeout_ms);
-      cmd.throw_anti_gravity_grenade_requested = started_grenade;
-    } else {
-      result.blocked_grenade_reason = check;
-    }
-  }
-
   bool started_weapon_reload = false;
-  if (raw_input.reload_weapon_pressed) {
-    if (pending_tracker_.IsPending(DiscreteActionKind::ReloadWeapon)) {
-      result.blocked_weapon_reload_reason = CommandRejectionReason::DuplicateSequence;
-    } else {
-      started_weapon_reload = pending_tracker_.TryBeginAction(
-          DiscreteActionKind::ReloadWeapon,
-          sequence,
-          client_time_ms,
-          config_.pending_command_timeout_ms);
-      cmd.reload_weapon_requested = started_weapon_reload;
+  bool started_capture = false;
+  bool started_rescue = false;
+  bool started_shroud_toggle = false;
+
+  if (local_player->lifecycle == CombatantLifecycle::DownedDbno) {
+    Vec3 crawl{
+        Clamp(raw_input.move_forward, -1.0f, 1.0f),
+        Clamp(raw_input.move_strafe, -1.0f, 1.0f),
+        0.0f,
+    };
+    if (LengthSquared(crawl) > 1.0f) {
+      crawl = Normalized(crawl);
     }
+    const float crawl_scale = Clamp01(config_.capture_rules.dbno_crawl_input_scale);
+    cmd.movement.capability = LocomotionCapability::DbnoProneCrawl;
+    cmd.movement.ground_forward = crawl.x * crawl_scale;
+    cmd.movement.ground_strafe = crawl.y * crawl_scale;
+    cmd.movement.crouch_cover_requested = true;
+  } else if (local_player->lifecycle == CombatantLifecycle::Captured) {
+    cmd.movement.capability = LocomotionCapability::CapturedImmobilized;
+  } else {
+    cmd.movement = locomotion_mode_policy_->SanitizeMovementInput(
+        control_mode,
+        raw_input,
+        local_player->thruster,
+        *thruster_policy_,
+        config_.anti_gravity_rules);
+    cmd.fire_requested = raw_input.fire_pressed;
+
+    if (raw_input.reload_thruster_pressed) {
+      const ThrusterReloadCheck check = thruster_policy_->CanReloadCartridge(
+          local_player->thruster,
+          pending_tracker_.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
+      if (check == ThrusterReloadCheck::Allowed) {
+        started_reload = pending_tracker_.TryBeginAction(
+            DiscreteActionKind::ReloadThrusterCartridge,
+            sequence,
+            client_time_ms,
+            config_.pending_command_timeout_ms);
+        cmd.reload_thruster_requested = started_reload;
+      } else {
+        result.blocked_reload_reason = check;
+      }
+    }
+
+    if (raw_input.throw_anti_gravity_grenade_pressed) {
+      WeaponUseCheck bio_check = WeaponUseCheck::Allowed;
+      for (const BiometricWeaponState& weapon : local_player->biometric_weapons) {
+        if (weapon.category == WeaponCategory::AntiGravityGrenade) {
+          bio_check = faction_combat_policy_->CanEquipOrUseWeapon(
+              local_player->faction,
+              local_player->entity_id,
+              local_player->lifecycle,
+              weapon);
+          break;
+        }
+      }
+
+      if (bio_check != WeaponUseCheck::Allowed) {
+        result.blocked_weapon_use_reason = bio_check;
+      } else {
+        const GrenadeThrowCheck check = anti_gravity_policy_->CanThrowGrenade(
+            local_player->grenade_inventory,
+            pending_tracker_.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
+        if (check == GrenadeThrowCheck::Allowed) {
+          started_grenade = pending_tracker_.TryBeginAction(
+              DiscreteActionKind::ThrowAntiGravityGrenade,
+              sequence,
+              client_time_ms,
+              config_.pending_command_timeout_ms);
+          cmd.throw_anti_gravity_grenade_requested = started_grenade;
+        } else {
+          result.blocked_grenade_reason = check;
+        }
+      }
+    }
+
+    if (raw_input.reload_weapon_pressed) {
+      if (pending_tracker_.IsPending(DiscreteActionKind::ReloadWeapon)) {
+        result.blocked_weapon_reload_reason = CommandRejectionReason::DuplicateSequence;
+      } else {
+        started_weapon_reload = pending_tracker_.TryBeginAction(
+            DiscreteActionKind::ReloadWeapon,
+            sequence,
+            client_time_ms,
+            config_.pending_command_timeout_ms);
+        cmd.reload_weapon_requested = started_weapon_reload;
+      }
+    }
+
+    if (raw_input.begin_biometric_capture_pressed) {
+      const PlayerSnapshot* target = FindPlayerSnapshot(*latest_snapshot_, raw_input.interaction_target_id);
+      if (target == nullptr) {
+        result.blocked_capture_reason = CaptureActionCheck::TargetNotCapturable;
+      } else {
+        const std::int32_t dist_cm = static_cast<std::int32_t>(
+            Length(local_player->pose.position_cm - target->pose.position_cm));
+        const CaptureActionCheck check = capture_policy_->CanBeginBiometricCapture(
+            *local_player,
+            *target,
+            dist_cm,
+            pending_tracker_.IsPending(DiscreteActionKind::BeginBiometricCapture),
+            config_.capture_rules);
+        if (check == CaptureActionCheck::Allowed) {
+          started_capture = pending_tracker_.TryBeginAction(
+              DiscreteActionKind::BeginBiometricCapture,
+              sequence,
+              client_time_ms,
+              config_.pending_command_timeout_ms);
+          cmd.begin_biometric_capture_requested = started_capture;
+        } else {
+          result.blocked_capture_reason = check;
+        }
+      }
+    }
+
+    if (raw_input.begin_ally_rescue_pressed) {
+      const PlayerSnapshot* target = FindPlayerSnapshot(*latest_snapshot_, raw_input.interaction_target_id);
+      if (target == nullptr) {
+        result.blocked_rescue_reason = RescueActionCheck::TargetNotRescuable;
+      } else {
+        const std::int32_t dist_cm = static_cast<std::int32_t>(
+            Length(local_player->pose.position_cm - target->pose.position_cm));
+        const RescueActionCheck check = capture_policy_->CanBeginAllyRescue(
+            *local_player,
+            *target,
+            dist_cm,
+            pending_tracker_.IsPending(DiscreteActionKind::BeginAllyRescue),
+            config_.capture_rules);
+        if (check == RescueActionCheck::Allowed) {
+          started_rescue = pending_tracker_.TryBeginAction(
+              DiscreteActionKind::BeginAllyRescue,
+              sequence,
+              client_time_ms,
+              config_.pending_command_timeout_ms);
+          cmd.begin_ally_rescue_requested = started_rescue;
+        } else {
+          result.blocked_rescue_reason = check;
+        }
+      }
+    }
+
+    if (raw_input.laser_charge_held) {
+      const LaserChargeCheck check = laser_sniper_policy_->CanChargeLaser(
+          *local_player,
+          config_.laser_sniper_rules,
+          *faction_combat_policy_);
+      if (check == LaserChargeCheck::Allowed) {
+        cmd.laser_charge_held = true;
+      } else {
+        result.blocked_laser_charge_reason = check;
+      }
+    }
+
+    if (raw_input.toggle_optical_shroud_pressed) {
+      const ShroudToggleCheck check = laser_sniper_policy_->CanToggleShroud(
+          *local_player,
+          pending_tracker_.IsPending(DiscreteActionKind::ToggleOpticalShroud));
+      if (check == ShroudToggleCheck::Allowed) {
+        started_shroud_toggle = pending_tracker_.TryBeginAction(
+            DiscreteActionKind::ToggleOpticalShroud,
+            sequence,
+            client_time_ms,
+            config_.pending_command_timeout_ms);
+        cmd.toggle_optical_shroud_requested = started_shroud_toggle;
+      } else {
+        result.blocked_shroud_reason = check;
+      }
+    }
+
+    cmd.toggle_thermal_goggles_requested =
+        raw_input.toggle_thermal_goggles_pressed &&
+        (local_player->suit_laser.thermal_goggles != ThermalGoggleState::Unavailable);
   }
 
   auto rollback_pending = [&]() {
@@ -212,6 +348,15 @@ auto ClientDomainSession::SubmitPlayerInput(
     }
     if (started_weapon_reload) {
       pending_tracker_.CancelAction(DiscreteActionKind::ReloadWeapon, sequence);
+    }
+    if (started_capture) {
+      pending_tracker_.CancelAction(DiscreteActionKind::BeginBiometricCapture, sequence);
+    }
+    if (started_rescue) {
+      pending_tracker_.CancelAction(DiscreteActionKind::BeginAllyRescue, sequence);
+    }
+    if (started_shroud_toggle) {
+      pending_tracker_.CancelAction(DiscreteActionKind::ToggleOpticalShroud, sequence);
     }
   };
 
@@ -363,10 +508,39 @@ auto ClientDomainSession::IngestServerSnapshot(
       EmitEvent(evt);
     }
     last_local_thruster_status_ = local_player->thruster.status;
+
+    if (last_local_laser_tier_.has_value() &&
+        last_local_laser_tier_.value() != local_player->suit_laser.charge_tier) {
+      DomainEvent evt{};
+      evt.kind = DomainEventKind::LaserChargeTierChanged;
+      evt.server_tick = snapshot.server_tick;
+      evt.entity_id = local_player->entity_id;
+      evt.laser_charge_tier = local_player->suit_laser.charge_tier;
+      EmitEvent(evt);
+    }
+    last_local_laser_tier_ = local_player->suit_laser.charge_tier;
+
+    if (last_local_shroud_state_.has_value() &&
+        last_local_shroud_state_.value() != local_player->suit_laser.shroud_state) {
+      DomainEvent evt{};
+      evt.kind = DomainEventKind::OpticalShroudChanged;
+      evt.server_tick = snapshot.server_tick;
+      evt.entity_id = local_player->entity_id;
+      evt.optical_shroud_state = local_player->suit_laser.shroud_state;
+      EmitEvent(evt);
+    }
+    last_local_shroud_state_ = local_player->suit_laser.shroud_state;
   }
 
   std::vector<std::pair<EntityId, CoverState>> next_cover_states;
+  std::vector<std::pair<EntityId, CombatantLifecycle>> next_lifecycles;
+  std::vector<std::pair<std::pair<EntityId, WeaponId>, BiometricLockPhase>> next_weapon_locks;
+  std::vector<std::pair<EntityId, ThermalDetectionBand>> next_thermal_bands;
+
   next_cover_states.reserve(snapshot.players.size());
+  next_lifecycles.reserve(snapshot.players.size());
+  next_thermal_bands.reserve(snapshot.players.size());
+
   for (const PlayerSnapshot& player : snapshot.players) {
     const AntiGravityTargetContext target{
         player.entity_id,
@@ -393,8 +567,85 @@ auto ClientDomainSession::IngestServerSnapshot(
       evt.sector_id = player.sector_id;
       EmitEvent(evt);
     }
+
+    const std::optional<CombatantLifecycle> prev_lifecycle = FindPreviousLifecycle(player.entity_id);
+    next_lifecycles.emplace_back(player.entity_id, player.lifecycle);
+    if (prev_lifecycle.has_value() && prev_lifecycle.value() != player.lifecycle) {
+      DomainEvent evt{};
+      evt.server_tick = snapshot.server_tick;
+      evt.entity_id = player.entity_id;
+      evt.sector_id = player.sector_id;
+      if (player.lifecycle == CombatantLifecycle::DownedDbno) {
+        evt.kind = DomainEventKind::CombatantDownedDbno;
+        EmitEvent(evt);
+      } else if (player.lifecycle == CombatantLifecycle::Captured) {
+        evt.kind = DomainEventKind::CombatantCaptured;
+        evt.secondary_entity_id = player.capture_status.captor_hacker_id;
+        EmitEvent(evt);
+      } else if (player.lifecycle == CombatantLifecycle::Alive &&
+                 (prev_lifecycle.value() == CombatantLifecycle::DownedDbno ||
+                  prev_lifecycle.value() == CombatantLifecycle::Captured)) {
+        evt.kind = DomainEventKind::AllyRescued;
+        evt.secondary_entity_id = player.capture_status.rescuer_ally_id;
+        EmitEvent(evt);
+      }
+    }
+
+    for (const BiometricWeaponState& weapon : player.biometric_weapons) {
+      const std::optional<BiometricLockPhase> prev_lock =
+          FindPreviousWeaponLock(player.entity_id, weapon.weapon_id);
+      next_weapon_locks.emplace_back(std::make_pair(player.entity_id, weapon.weapon_id), weapon.lock_phase);
+      if (prev_lock.has_value() && prev_lock.value() != weapon.lock_phase) {
+        DomainEvent evt{};
+        evt.server_tick = snapshot.server_tick;
+        evt.entity_id = player.entity_id;
+        evt.volume_id = weapon.weapon_id;
+        evt.weapon_category = weapon.category;
+        evt.biometric_lock_phase = weapon.lock_phase;
+        if (weapon.lock_phase == BiometricLockPhase::UnlockedForExtraction) {
+          evt.kind = DomainEventKind::BiometricWeaponUnlocked;
+          EmitEvent(evt);
+        } else if (weapon.lock_phase == BiometricLockPhase::Bricked) {
+          evt.kind = DomainEventKind::BiometricWeaponBricked;
+          EmitEvent(evt);
+        }
+      }
+    }
+
+    ThermalDetectionBand band = ThermalDetectionBand::Undetected;
+    if (local_player != nullptr && player.entity_id != local_player_id_ &&
+        player.faction != local_player->faction) {
+      const ThermalSignatureLevel sig =
+          laser_sniper_policy_->EvaluateThermalSignature(player.suit_laser, config_.laser_sniper_rules);
+      const std::int32_t dist_cm = static_cast<std::int32_t>(
+          Length(local_player->pose.position_cm - player.pose.position_cm));
+      band = laser_sniper_policy_->EvaluateThermalDetectionForObserver(
+          local_player->suit_laser.thermal_goggles,
+          sig,
+          dist_cm,
+          config_.laser_sniper_rules);
+      const std::optional<ThermalDetectionBand> prev_band = FindPreviousThermalBand(player.entity_id);
+      const bool newly_detected =
+          (band == ThermalDetectionBand::ClearSilhouette || band == ThermalDetectionBand::BrightBeacon) &&
+          (!prev_band.has_value() || prev_band.value() == ThermalDetectionBand::Undetected);
+      if (newly_detected) {
+        DomainEvent evt{};
+        evt.kind = DomainEventKind::ThermalSpikeDetected;
+        evt.server_tick = snapshot.server_tick;
+        evt.entity_id = local_player_id_;
+        evt.secondary_entity_id = player.entity_id;
+        evt.thermal_detection_band = band;
+        evt.value_a = dist_cm;
+        EmitEvent(evt);
+      }
+    }
+    next_thermal_bands.emplace_back(player.entity_id, band);
   }
+
   last_cover_states_ = std::move(next_cover_states);
+  last_lifecycles_ = std::move(next_lifecycles);
+  last_weapon_locks_ = std::move(next_weapon_locks);
+  last_thermal_bands_ = std::move(next_thermal_bands);
 
   const Milliseconds target_render_time_ms = snapshot.server_time_ms - config_.interpolation_delay_ms;
   if (!render_clock_ms_.has_value()) {
@@ -455,12 +706,18 @@ auto ClientDomainSession::BuildRenderViewAt(
   view.render_time_ms = render_time_ms;
   view.interpolation_alpha = alpha;
   view.global_gravity = discrete_ref.global_gravity;
+  view.match_objective = discrete_ref.match_objective;
   view.sectors = discrete_ref.sectors;
   view.active_global_gravity_event = discrete_ref.active_global_gravity_event;
   view.local_look_angles = local_look_angles_;
   view.local_orientation = local_orientation_;
   view.in_flight_grenades = InterpolateInFlightGrenades(from, to, alpha);
   view.anti_gravity_volumes = InterpolateVolumes(from, to, alpha);
+
+  const PlayerSnapshot* local_ref = FindPlayerSnapshot(discrete_ref, local_player_id_);
+  const ThermalGoggleState local_goggles =
+      (local_ref != nullptr) ? local_ref->suit_laser.thermal_goggles : ThermalGoggleState::Unavailable;
+  const Vec3 local_pos = (local_ref != nullptr) ? local_ref->pose.position_cm : Vec3{};
 
   view.players.reserve(discrete_ref.players.size());
   for (const PlayerSnapshot& ref_player : discrete_ref.players) {
@@ -512,10 +769,23 @@ auto ClientDomainSession::BuildRenderViewAt(
       final_pose = movement_predictor_->PredictLocalPose(pred_input);
     }
 
+    const SuitGlowLevel glow = laser_sniper_policy_->EvaluateSuitGlow(ref_player.suit_laser);
+    const ThermalSignatureLevel thermal_sig =
+        laser_sniper_policy_->EvaluateThermalSignature(ref_player.suit_laser, config_.laser_sniper_rules);
+    ThermalDetectionBand thermal_band = ThermalDetectionBand::Undetected;
+    if (local_ref != nullptr && ref_player.entity_id != local_player_id_ &&
+        ref_player.faction != local_ref->faction) {
+      const std::int32_t dist_cm = static_cast<std::int32_t>(Length(local_pos - final_pose.position_cm));
+      thermal_band = laser_sniper_policy_->EvaluateThermalDetectionForObserver(
+          local_goggles, thermal_sig, dist_cm, config_.laser_sniper_rules);
+    }
+
     PlayerRenderView player_view{};
     player_view.entity_id = ref_player.entity_id;
     player_view.team_id = ref_player.team_id;
     player_view.sector_id = ref_player.sector_id;
+    player_view.faction = ref_player.faction;
+    player_view.role = ref_player.role;
     player_view.pose = final_pose;
     player_view.health = ref_player.health;
     player_view.max_health = ref_player.max_health;
@@ -528,6 +798,12 @@ auto ClientDomainSession::BuildRenderViewAt(
     player_view.thruster = thruster;
     player_view.thruster_alert = thruster_policy_->EvaluateHudAlert(thruster, config_.thruster_config);
     player_view.grenade_inventory = ref_player.grenade_inventory;
+    player_view.biometric_weapons = ref_player.biometric_weapons;
+    player_view.capture_status = ref_player.capture_status;
+    player_view.suit_laser = ref_player.suit_laser;
+    player_view.suit_glow_level = glow;
+    player_view.thermal_signature = thermal_sig;
+    player_view.thermal_detection_by_local_observer = thermal_band;
 
     if (ref_player.entity_id == local_player_id_) {
       view.local_player = player_view;
@@ -560,7 +836,12 @@ auto ClientDomainSession::ResetTransientState() -> void {
   last_global_gravity_mode_.reset();
   last_local_control_mode_.reset();
   last_local_thruster_status_.reset();
+  last_local_laser_tier_.reset();
+  last_local_shroud_state_.reset();
   last_cover_states_.clear();
+  last_lifecycles_.clear();
+  last_weapon_locks_.clear();
+  last_thermal_bands_.clear();
 }
 
 auto ClientDomainSession::FindPlayerSnapshot(
@@ -599,6 +880,37 @@ auto ClientDomainSession::FindInFlightGrenade(
 auto ClientDomainSession::FindPreviousCoverState(
     EntityId entity_id) const -> std::optional<CoverState> {
   for (const auto& entry : last_cover_states_) {
+    if (entry.first == entity_id) {
+      return entry.second;
+    }
+  }
+  return std::nullopt;
+}
+
+auto ClientDomainSession::FindPreviousLifecycle(
+    EntityId entity_id) const -> std::optional<CombatantLifecycle> {
+  for (const auto& entry : last_lifecycles_) {
+    if (entry.first == entity_id) {
+      return entry.second;
+    }
+  }
+  return std::nullopt;
+}
+
+auto ClientDomainSession::FindPreviousWeaponLock(
+    EntityId owner_id,
+    WeaponId weapon_id) const -> std::optional<BiometricLockPhase> {
+  for (const auto& entry : last_weapon_locks_) {
+    if (entry.first.first == owner_id && entry.first.second == weapon_id) {
+      return entry.second;
+    }
+  }
+  return std::nullopt;
+}
+
+auto ClientDomainSession::FindPreviousThermalBand(
+    EntityId entity_id) const -> std::optional<ThermalDetectionBand> {
+  for (const auto& entry : last_thermal_bands_) {
     if (entry.first == entity_id) {
       return entry.second;
     }

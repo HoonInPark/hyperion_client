@@ -4,9 +4,12 @@
 #include <optional>
 
 #include "AntiGravity/AntiGravityModel.h"
+#include "Capture/CaptureModel.h"
 #include "Core/DomainExport.h"
 #include "Core/DomainIds.h"
 #include "Core/Math.h"
+#include "Faction/FactionModel.h"
+#include "LaserSniper/LaserSniperModel.h"
 #include "Locomotion/LocomotionModel.h"
 #include "Thruster/ThrusterModel.h"
 
@@ -18,6 +21,9 @@ enum class DiscreteActionKind : std::uint8_t {
   FireWeapon = 2,
   ReloadWeapon = 3,
   ThrusterManeuver = 4,
+  BeginBiometricCapture = 5,
+  BeginAllyRescue = 6,
+  ToggleOpticalShroud = 7,
 };
 
 enum class CommandRejectionReason : std::uint8_t {
@@ -71,6 +77,12 @@ struct HYPERIONDOMAIN_API PlayerCommand {
   bool reload_weapon_requested = false;
   bool reload_thruster_requested = false;
   bool throw_anti_gravity_grenade_requested = false;
+  EntityId interaction_target_id = kInvalidEntityId;
+  bool begin_biometric_capture_requested = false;
+  bool begin_ally_rescue_requested = false;
+  bool laser_charge_held = false;
+  bool toggle_optical_shroud_requested = false;
+  bool toggle_thermal_goggles_requested = false;
 };
 
 struct HYPERIONDOMAIN_API CommandSubmissionResult {
@@ -79,6 +91,11 @@ struct HYPERIONDOMAIN_API CommandSubmissionResult {
   std::optional<ThrusterReloadCheck> blocked_reload_reason;
   std::optional<GrenadeThrowCheck> blocked_grenade_reason;
   std::optional<CommandRejectionReason> blocked_weapon_reload_reason;
+  std::optional<CaptureActionCheck> blocked_capture_reason;
+  std::optional<RescueActionCheck> blocked_rescue_reason;
+  std::optional<LaserChargeCheck> blocked_laser_charge_reason;
+  std::optional<ShroudToggleCheck> blocked_shroud_reason;
+  std::optional<WeaponUseCheck> blocked_weapon_use_reason;
 };
 
 }

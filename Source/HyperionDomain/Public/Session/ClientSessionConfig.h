@@ -4,8 +4,10 @@
 #include <cstdint>
 
 #include "AntiGravity/AntiGravityModel.h"
+#include "Capture/CaptureModel.h"
 #include "Core/DomainExport.h"
 #include "Core/DomainIds.h"
+#include "LaserSniper/LaserSniperModel.h"
 #include "Session/MatchConfig.h"
 #include "Thruster/ThrusterModel.h"
 
@@ -28,6 +30,8 @@ struct HYPERIONDOMAIN_API ClientSessionConfig {
   std::size_t snapshot_buffer_capacity = 64;
   AntiGravityRuleConfig anti_gravity_rules{};
   ThrusterPolicyConfig thruster_config{};
+  CaptureRuleConfig capture_rules{};
+  LaserSniperRuleConfig laser_sniper_rules{};
   MatchConfig match_config{};
 };
 

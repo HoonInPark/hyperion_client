@@ -34,6 +34,8 @@ enum class LocomotionCapability : std::uint8_t {
   SuspendedNoMovement,
   SuspendedThrusterEscape,
   EliminatedNoInput,
+  DbnoProneCrawl,
+  CapturedImmobilized,
 };
 
 struct HYPERIONDOMAIN_API RawPlayerInput {
@@ -54,6 +56,12 @@ struct HYPERIONDOMAIN_API RawPlayerInput {
   bool reload_weapon_pressed = false;
   bool reload_thruster_pressed = false;
   bool throw_anti_gravity_grenade_pressed = false;
+  EntityId interaction_target_id = kInvalidEntityId;
+  bool begin_biometric_capture_pressed = false;
+  bool begin_ally_rescue_pressed = false;
+  bool laser_charge_held = false;
+  bool toggle_optical_shroud_pressed = false;
+  bool toggle_thermal_goggles_pressed = false;
 };
 
 struct HYPERIONDOMAIN_API SanitizedMovementInput {

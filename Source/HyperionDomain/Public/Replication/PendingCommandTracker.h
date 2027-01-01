@@ -35,7 +35,7 @@ class HYPERIONDOMAIN_API PendingCommandTracker final {
  private:
   auto SlotIndex(DiscreteActionKind kind) const -> std::optional<std::size_t>;
 
-  std::array<std::optional<PendingActionRecord>, 5> pending_slots_{};
+  std::array<std::optional<PendingActionRecord>, 8> pending_slots_{};
 };
 
 }

@@ -26,8 +26,10 @@ enum class CoverEvaluationMode : std::uint8_t {
 };
 
 enum class CombatantLifecycle : std::uint8_t {
-  Alive,
-  Eliminated,
+  Alive = 0,
+  Eliminated = 1,
+  DownedDbno = 2,
+  Captured = 3,
 };
 
 enum class WeaponBallisticsKind : std::uint8_t {

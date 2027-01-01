@@ -9,9 +9,12 @@
 #include "Core/DomainIds.h"
 #include "Core/Math.h"
 #include "Interface/IAntiGravityPolicy.h"
+#include "Interface/ICapturePolicy.h"
 #include "Interface/ICommandDispatcher.h"
 #include "Interface/IDomainEventSink.h"
+#include "Interface/IFactionCombatPolicy.h"
 #include "Interface/IGravityPolicy.h"
+#include "Interface/ILaserSniperPolicy.h"
 #include "Interface/ILocomotionModePolicy.h"
 #include "Interface/IMovementPredictor.h"
 #include "Interface/IThrusterPolicy.h"
@@ -37,7 +40,10 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
       std::shared_ptr<IAntiGravityPolicy> anti_gravity_policy = nullptr,
       std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy = nullptr,
       std::shared_ptr<IThrusterPolicy> thruster_policy = nullptr,
-      std::shared_ptr<IMovementPredictor> movement_predictor = nullptr);
+      std::shared_ptr<IMovementPredictor> movement_predictor = nullptr,
+      std::shared_ptr<IFactionCombatPolicy> faction_combat_policy = nullptr,
+      std::shared_ptr<ICapturePolicy> capture_policy = nullptr,
+      std::shared_ptr<ILaserSniperPolicy> laser_sniper_policy = nullptr);
 
   auto SetLocalPlayerId(EntityId local_player_id) -> void;
   auto GetLocalPlayerId() const -> EntityId;
@@ -88,6 +94,16 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
   auto FindPreviousCoverState(
       EntityId entity_id) const -> std::optional<CoverState>;
 
+  auto FindPreviousLifecycle(
+      EntityId entity_id) const -> std::optional<CombatantLifecycle>;
+
+  auto FindPreviousWeaponLock(
+      EntityId owner_id,
+      WeaponId weapon_id) const -> std::optional<BiometricLockPhase>;
+
+  auto FindPreviousThermalBand(
+      EntityId entity_id) const -> std::optional<ThermalDetectionBand>;
+
   auto ResolveEffectiveGravityForPlayer(
       const WorldSnapshot& snapshot,
       const PlayerSnapshot& player,
@@ -119,6 +135,9 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
   std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy_;
   std::shared_ptr<IThrusterPolicy> thruster_policy_;
   std::shared_ptr<IMovementPredictor> movement_predictor_;
+  std::shared_ptr<IFactionCombatPolicy> faction_combat_policy_;
+  std::shared_ptr<ICapturePolicy> capture_policy_;
+  std::shared_ptr<ILaserSniperPolicy> laser_sniper_policy_;
 
   SnapshotBuffer snapshot_buffer_;
   PendingCommandTracker pending_tracker_;
@@ -128,7 +147,12 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
   std::optional<GravityFieldMode> last_global_gravity_mode_;
   std::optional<ControlMode> last_local_control_mode_;
   std::optional<ThrusterStatus> last_local_thruster_status_;
+  std::optional<LaserChargeTier> last_local_laser_tier_;
+  std::optional<OpticalShroudState> last_local_shroud_state_;
   std::vector<std::pair<EntityId, CoverState>> last_cover_states_;
+  std::vector<std::pair<EntityId, CombatantLifecycle>> last_lifecycles_;
+  std::vector<std::pair<std::pair<EntityId, WeaponId>, BiometricLockPhase>> last_weapon_locks_;
+  std::vector<std::pair<EntityId, ThermalDetectionBand>> last_thermal_bands_;
 
   InputSequence next_input_sequence_ = 1;
   LookAngles local_look_angles_{};
