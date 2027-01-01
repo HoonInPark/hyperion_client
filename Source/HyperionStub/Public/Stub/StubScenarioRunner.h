@@ -19,6 +19,7 @@ class StubScenarioRunner final {
   explicit StubScenarioRunner(std::ostream& out);
 
   auto RunDefaultScenario() -> StubScenarioSummary;
+  auto RunAsymmetricMultiplayerScenario() -> StubScenarioSummary;
 
  private:
   std::ostream& out_;

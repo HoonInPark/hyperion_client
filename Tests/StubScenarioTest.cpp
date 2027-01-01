@@ -29,6 +29,24 @@ HYPERION_TEST(DefaultScenarioRunsAndNarratesAllStages) {
   EXPECT_TRUE(log.find("상태 변화 없음") != std::string::npos);
 }
 
+HYPERION_TEST(AsymmetricMultiplayerScenarioNarratesCaptureAndThermal) {
+  std::ostringstream oss;
+  hyperion::stub::StubScenarioRunner runner(oss);
+  const hyperion::stub::StubScenarioSummary summary = runner.RunAsymmetricMultiplayerScenario();
+
+  EXPECT_EQ(summary.ticks_ingested, 5ULL);
+  EXPECT_EQ(summary.commands_sent, 2ULL);
+  EXPECT_EQ(summary.render_views_built, 2ULL);
+  EXPECT_TRUE(summary.domain_events_logged >= 6ULL);
+
+  const std::string log = oss.str();
+  EXPECT_TRUE(log.find("열화상 이상 열원 탐지") != std::string::npos);
+  EXPECT_TRUE(log.find("DBNO 빈사 제압") != std::string::npos);
+  EXPECT_TRUE(log.find("생체인증 해제 완료") != std::string::npos);
+  EXPECT_TRUE(log.find("아군 사살(Denial Kill)") != std::string::npos);
+  EXPECT_TRUE(log.find("생체인증 무기 영구 벽돌화") != std::string::npos);
+}
+
 auto main() -> int {
   return hyperion::test::RunAllTests();
 }

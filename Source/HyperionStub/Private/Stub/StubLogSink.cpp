@@ -82,6 +82,10 @@ auto CapabilityLabel(domain::LocomotionCapability cap) -> std::string_view {
       return "SuspendedThrusterEscape(부유 탈출 추진)";
     case domain::LocomotionCapability::EliminatedNoInput:
       return "EliminatedNoInput(사망·입력 차단)";
+    case domain::LocomotionCapability::DbnoProneCrawl:
+      return "DbnoProneCrawl(엎드린 포복 전용)";
+    case domain::LocomotionCapability::CapturedImmobilized:
+      return "CapturedImmobilized(생포·이동 불가)";
   }
   return "알 수 없는 이동 능력";
 }
@@ -142,8 +146,98 @@ auto ActionKindLabel(domain::DiscreteActionKind kind) -> std::string_view {
       return "무기 재장전";
     case domain::DiscreteActionKind::ThrusterManeuver:
       return "추진체 기동";
+    case domain::DiscreteActionKind::BeginBiometricCapture:
+      return "생체인증 무기 탈취 개시";
+    case domain::DiscreteActionKind::BeginAllyRescue:
+      return "생포/빈사 아군 구출 개시";
+    case domain::DiscreteActionKind::ToggleOpticalShroud:
+      return "광학 차폐 위장천 토글";
   }
   return "알 수 없는 액션";
+}
+
+auto WeaponCategoryLabel(domain::WeaponCategory category) -> std::string_view {
+  switch (category) {
+    case domain::WeaponCategory::ConventionalRifle:
+      return "재래식 실탄 소총";
+    case domain::WeaponCategory::ConventionalExplosive:
+      return "재래식 폭약";
+    case domain::WeaponCategory::AntiGravityGrenade:
+      return "반중력 수류탄(Lifter Mk.II)";
+    case domain::WeaponCategory::HeliosLaserSniper:
+      return "레이저 저격총(HELIOS-9)";
+  }
+  return "알 수 없는 무기";
+}
+
+auto ChargeTierLabel(domain::LaserChargeTier tier) -> std::string_view {
+  switch (tier) {
+    case domain::LaserChargeTier::Idle:
+      return "Idle(대기)";
+    case domain::LaserChargeTier::Tap:
+      return "Tap(저출력 8%)";
+    case domain::LaserChargeTier::Mid:
+      return "Mid(중출력 24%)";
+    case domain::LaserChargeTier::Full:
+      return "Full(풀 차징 48%)";
+  }
+  return "Unknown";
+}
+
+auto ShroudLabel(domain::OpticalShroudState shroud) -> std::string_view {
+  switch (shroud) {
+    case domain::OpticalShroudState::Uncovered:
+      return "Uncovered(위장천 해제)";
+    case domain::OpticalShroudState::Covered:
+      return "Covered(위장천 덮음)";
+    case domain::OpticalShroudState::ForcedAutoVent:
+      return "ForcedAutoVent(과열 강제 배기)";
+  }
+  return "Unknown";
+}
+
+auto ThermalBandLabel(domain::ThermalDetectionBand band) -> std::string_view {
+  switch (band) {
+    case domain::ThermalDetectionBand::Undetected:
+      return "Undetected";
+    case domain::ThermalDetectionBand::ClearSilhouette:
+      return "ClearSilhouette(0~25m 백황색 포착)";
+    case domain::ThermalDetectionBand::BrightBeacon:
+      return "BrightBeacon(25~55m 고열 표적)";
+    case domain::ThermalDetectionBand::FaintResidual:
+      return "FaintResidual(55m+ 잔상)";
+  }
+  return "Unknown";
+}
+
+auto GlowLabel(domain::SuitGlowLevel glow) -> std::string_view {
+  switch (glow) {
+    case domain::SuitGlowLevel::Dark:
+      return "Dark";
+    case domain::SuitGlowLevel::DimConduit:
+      return "DimConduit(미세 발광)";
+    case domain::SuitGlowLevel::BrightCore:
+      return "BrightCore(코어 강발광)";
+    case domain::SuitGlowLevel::BlindingFullSuit:
+      return "BlindingFullSuit(전신 눈부신 발광)";
+    case domain::SuitGlowLevel::ShroudSuppressed:
+      return "ShroudSuppressed(위장천 차폐)";
+  }
+  return "Unknown";
+}
+
+auto LifecycleLabel(domain::CombatantLifecycle lifecycle) -> std::string_view {
+  switch (lifecycle) {
+    case domain::CombatantLifecycle::Alive:
+      return "Alive(생존)";
+    case domain::CombatantLifecycle::Eliminated:
+      return "Eliminated(사망)";
+    case domain::CombatantLifecycle::DownedDbno:
+      return "DownedDbno(엎드린 빈사)";
+    case domain::CombatantLifecycle::Captured:
+      return "Captured(해커 생포·추출 중)";
+  }
+  return "Unknown";
 }
 
 auto RejectionLabel(domain::CommandRejectionReason reason) -> std::string_view {
@@ -300,6 +394,46 @@ auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
       out_ << "전투원 처치: killer=#" << event.entity_id
            << " victim=#" << event.secondary_entity_id << '\n';
       return;
+    case domain::DomainEventKind::CombatantDownedDbno:
+      out_ << "DBNO 빈사 제압: 병사 #" << event.entity_id
+           << "이(가) 엎드린 상태로 전환됨 (생체인증 활성 유지·생포 가능)\n";
+      return;
+    case domain::DomainEventKind::CombatantCaptured:
+      out_ << "생포·테더 연결: 연합군 #" << event.entity_id
+           << " <- 반란군 해커 #" << event.secondary_entity_id << " (생체인증 추출 시작)\n";
+      return;
+    case domain::DomainEventKind::BiometricWeaponUnlocked:
+      out_ << "생체인증 해제 완료(노획 가능): weapon=" << event.volume_id
+           << " " << WeaponCategoryLabel(event.weapon_category)
+           << " (원소유자 #" << event.entity_id << ")\n";
+      return;
+    case domain::DomainEventKind::BiometricWeaponBricked:
+      out_ << "생체인증 무기 영구 벽돌화(파밍 불가): weapon=" << event.volume_id
+           << " " << WeaponCategoryLabel(event.weapon_category)
+           << " (소유자 #" << event.entity_id << " 사망)\n";
+      return;
+    case domain::DomainEventKind::FriendlyFireDenialKill:
+      out_ << "아군 사살(Denial Kill): 사수 #" << event.entity_id
+           << " -> 생포/빈사 동료 #" << event.secondary_entity_id << " (무기 유출 차단)\n";
+      return;
+    case domain::DomainEventKind::AllyRescued:
+      out_ << "동료 구출 완료: 병사 #" << event.entity_id
+           << " (구출자 #" << event.secondary_entity_id << ")\n";
+      return;
+    case domain::DomainEventKind::LaserChargeTierChanged:
+      out_ << "HELIOS-9 차징 단계 변화(#" << event.entity_id << "): "
+           << ChargeTierLabel(event.laser_charge_tier) << '\n';
+      return;
+    case domain::DomainEventKind::OpticalShroudChanged:
+      out_ << "광학 차폐 위장천 상태 변화(#" << event.entity_id << "): "
+           << ShroudLabel(event.optical_shroud_state) << '\n';
+      return;
+    case domain::DomainEventKind::ThermalSpikeDetected:
+      out_ << "열화상 이상 열원 탐지: 관측자 #" << event.entity_id
+           << " -> 표적 #" << event.secondary_entity_id
+           << " [" << ThermalBandLabel(event.thermal_detection_band)
+           << ", 거리=" << event.value_a << "cm]\n";
+      return;
     case domain::DomainEventKind::CommandAcknowledged:
       out_ << "서버 명령 승인(ACK): seq=" << event.input_sequence << " | "
            << ActionKindLabel(event.action_kind) << '\n';
@@ -362,6 +496,30 @@ auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& re
   if (cmd.throw_anti_gravity_grenade_requested) {
     out_ << " [반중력 수류탄 투척 요청]";
   }
+  if (cmd.begin_biometric_capture_requested) {
+    out_ << " [생포·생체인증 해제 요청 target=#" << cmd.interaction_target_id << ']';
+  }
+  if (cmd.begin_ally_rescue_requested) {
+    out_ << " [동료 구출 요청 target=#" << cmd.interaction_target_id << ']';
+  }
+  if (cmd.laser_charge_held) {
+    out_ << " [HELIOS-9 차징 중]";
+  }
+  if (cmd.toggle_optical_shroud_requested) {
+    out_ << " [위장천 토글 요청]";
+  }
+  if (result.blocked_weapon_use_reason.has_value()) {
+    out_ << " [무기 사용 차단=" << static_cast<int>(result.blocked_weapon_use_reason.value()) << ']';
+  }
+  if (result.blocked_capture_reason.has_value()) {
+    out_ << " [생포 차단=" << static_cast<int>(result.blocked_capture_reason.value()) << ']';
+  }
+  if (result.blocked_rescue_reason.has_value()) {
+    out_ << " [구출 차단=" << static_cast<int>(result.blocked_rescue_reason.value()) << ']';
+  }
+  if (result.blocked_laser_charge_reason.has_value()) {
+    out_ << " [차징 차단=" << static_cast<int>(result.blocked_laser_charge_reason.value()) << ']';
+  }
   if (result.blocked_reload_reason.has_value()) {
     out_ << " [재장전 차단=" << ReloadBlockLabel(result.blocked_reload_reason.value()) << ']';
   }
@@ -379,6 +537,11 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
   out_ << "[RENDER ticks=" << view.from_tick << "->" << view.to_tick
        << " t=" << view.render_time_ms << "ms alpha=" << view.interpolation_alpha << "] "
        << RegionLabel(view.global_gravity.region)
+       << " | 목표=" << RegionLabel(view.match_objective.rebel_final_destination)
+       << " 진격=" << view.match_objective.rebel_advance_progress_permille << "/1000"
+       << " 보전=" << view.match_objective.coalition_assets_preserved
+       << " 탈취=" << view.match_objective.coalition_assets_extracted
+       << " 벽돌=" << view.match_objective.coalition_assets_bricked
        << " | 시점(yaw=" << view.local_look_angles.yaw_deg
        << ", pitch=" << view.local_look_angles.pitch_deg << ")\n";
 
@@ -398,9 +561,12 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
       continue;
     }
     out_ << "  원격 대상 #" << player.entity_id
+         << " life=" << LifecycleLabel(player.lifecycle)
          << " pos_cm=(" << player.pose.position_cm.x << ", " << player.pose.position_cm.y << ", " << player.pose.position_cm.z << ")"
          << " hp=" << player.health << "/" << player.max_health
-         << " cover=" << CoverStateLabel(player.cover_state) << '\n';
+         << " cover=" << CoverStateLabel(player.cover_state)
+         << " glow=" << GlowLabel(player.suit_glow_level)
+         << " thermal=" << ThermalBandLabel(player.thermal_detection_by_local_observer) << '\n';
   }
 
   out_.flags(saved_flags);
