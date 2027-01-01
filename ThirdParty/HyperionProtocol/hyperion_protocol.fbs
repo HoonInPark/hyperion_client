@@ -1,0 +1,434 @@
+// Hyperion Server SSOT Wire Protocol (FlatBuffers)
+//
+// Units:
+//   - Distance / Position: centimeters (cm)
+//   - Velocity: centimeters per second (cm/s)
+//   - Gravity: MilliG (1000 = 1.0G = 9.81 m/s^2)
+//   - Time / Duration: milliseconds (ms)
+//   - Angles: degrees (deg)
+//
+// Coordinate System:
+//   - UE5 Left-Handed, Z-Up (+X Forward, +Y Right, +Z Up)
+//   - Server Jolt Physics uses Right-Handed, Y-Up in meters (m).
+//   - Conversion at server network boundary (src/infra/network/coordinate-converter.cpp):
+//       jolt.x =  ue.y * 0.01
+//       jolt.y =  ue.z * 0.01
+//       jolt.z = -ue.x * 0.01
+//
+// Framing:
+//   - TCP: 4-byte little-endian uint32 payload length prefix + serialized WirePacket
+//   - UDP: raw serialized WirePacket datagram (single packet <= 65536 bytes)
+
+namespace hyperion.protocol;
+
+struct Vec3f {
+    x:float;
+    y:float;
+    z:float;
+}
+
+struct Quatf {
+    x:float;
+    y:float;
+    z:float;
+    w:float;
+}
+
+enum HandshakeRejectReason : uint8 {
+    None = 0,
+    ProtocolVersionMismatch = 1,
+    SchemaHashMismatch = 2,
+    ServerFull = 3,
+    MalformedRequest = 4
+}
+
+enum EnvironmentKind : uint8 {
+    Spaceship = 0,
+    ColonyPlanet = 1,
+    EarthSurface = 2,
+    EarthCoreElevator = 3
+}
+
+enum GravityRegime : uint8 {
+    ZeroG = 0,
+    LowG = 1,
+    NormalG = 2,
+    HighG = 3,
+    InvertedG = 4,
+    AntiGravityField = 5
+}
+
+enum SectorGravityMode : uint8 {
+    Nominal = 0,
+    ArtificialOffline = 1,
+    ArtificialInverted = 2,
+    CoreTransitZeroG = 3
+}
+
+enum ElevatorTransitPhase : uint8 {
+    NotApplicable = 0,
+    SurfaceEntry = 1,
+    Descending = 2,
+    CoreZeroG = 3,
+    Ascending = 4,
+    SurfaceExit = 5
+}
+
+enum GravityEventScope : uint8 {
+    Global = 0,
+    Sector = 1
+}
+
+enum GravityEventKind : uint8 {
+    CelestialFlybyZeroG = 0,
+    EarthCoreTransitZeroG = 1,
+    ArtificialGravityOutage = 2,
+    ArtificialGravityInversion = 3
+}
+
+enum LocomotionMode : uint8 {
+    Planar = 0,
+    ZeroGThruster = 1,
+    AntiGravSuspended = 2
+}
+
+enum CoverStatus : uint8 {
+    Exposed = 0,
+    InCover = 1,
+    FlushedByAntiGravity = 2
+}
+
+enum SurfaceContact : uint8 {
+    Grounded = 0,
+    Airborne = 1,
+    Floating = 2
+}
+
+enum CombatantLifecycle : uint8 {
+    Alive = 0,
+    Eliminated = 1
+}
+
+enum ThrusterStatus : uint8 {
+    Ready = 0,
+    Reloading = 1,
+    Depleted = 2
+}
+
+enum ThrusterManeuver : uint8 {
+    Translate = 0,
+    Boost = 1,
+    Brake = 2,
+    Stabilize = 3
+}
+
+enum WeaponBallisticsKind : uint8 {
+    Hitscan = 0,
+    Projectile = 1
+}
+
+enum ProjectileGravityMode : uint8 {
+    Unaffected = 0,
+    AffectedByGravity = 1
+}
+
+enum HitZone : uint8 {
+    None = 0,
+    Head = 1,
+    Torso = 2,
+    Limb = 3
+}
+
+enum HitResolutionOutcome : uint8 {
+    Hit = 0,
+    Missed = 1,
+    BlockedByCover = 2,
+    BlockedBySolidObstacle = 3,
+    OutOfRange = 4,
+    IgnoredSelfHit = 5,
+    TargetEliminated = 6,
+    InvalidTarget = 7
+}
+
+enum DiscreteActionKind : uint8 {
+    ReloadThrusterCartridge = 0,
+    ThrowAntiGravityGrenade = 1,
+    FireWeapon = 2,
+    ReloadWeapon = 3,
+    ThrusterManeuver = 4
+}
+
+enum CommandRejectionReason : uint8 {
+    None = 0,
+    InvalidControlMode = 1,
+    InsufficientResource = 2,
+    OnCooldown = 3,
+    DuplicateSequence = 4,
+    OutOfSyncTick = 5,
+    InvalidTimestamp = 6,
+    ActorEliminated = 7,
+    ServerDenied = 8
+}
+
+enum DomainEventType : uint8 {
+    SectorGravityChanged = 0,
+    GlobalGravityEventStarted = 1,
+    GlobalGravityEventEnded = 2,
+    GravityTransitionWarning = 3,
+    LocomotionModeChanged = 4,
+    CoverStatusChanged = 5,
+    ThrusterEngaged = 6,
+    ThrusterFuelDepleted = 7,
+    ThrusterReloadStarted = 8,
+    ThrusterReloadCompleted = 9,
+    AntiGravityGrenadeThrown = 10,
+    AntiGravityFieldActivated = 11,
+    AntiGravityFieldExpired = 12,
+    WeaponFired = 13,
+    WeaponReloadStarted = 14,
+    WeaponReloadCompleted = 15,
+    WeaponProjectileLaunched = 16,
+    WeaponProjectileExpired = 17,
+    ShotResolved = 18,
+    CombatantDamaged = 19,
+    CombatantEliminated = 20,
+    CommandAcknowledged = 21
+}
+
+table MatchConfig {
+    tick_rate_hz:uint32;
+    snapshot_rate_hz:uint32;
+    recommended_interp_delay_ms:int64;
+    max_render_clock_drift_ms:int64;
+    pending_command_timeout_ms:int64;
+    snapshot_buffer_capacity:uint32;
+
+    allow_thruster_escape_in_anti_gravity:bool;
+    grenade_affects_owner:bool;
+    grenade_affects_allies:bool;
+    grenade_affects_enemies:bool;
+    flush_cover_immediately_in_field:bool;
+    flush_lift_height_threshold_cm:int32;
+    grenade_max_count:int32;
+    grenade_cooldown_ms:int64;
+    grenade_fuse_duration_ms:int64;
+    grenade_field_duration_ms:int64;
+    grenade_field_radius_cm:int32;
+    grenade_lift_gravity_mg:int32;
+
+    thruster_max_fuel_units:int32;
+    thruster_max_reserve_cartridges:int32;
+    thruster_low_fuel_ratio_permille:int32;
+    thruster_reload_duration_ms:int64;
+    thruster_translate_units_per_sec:int32;
+    thruster_boost_units_per_sec:int32;
+    thruster_brake_units_per_sec:int32;
+    thruster_stabilize_units_per_sec:int32;
+
+    max_rewind_ms:int64;
+    reject_above_rewind_ms:int64;
+    future_tolerance_ms:int64;
+}
+
+table HandshakeRequest {
+    protocol_version:string;
+    schema_sha256:string;
+    client_name:string;
+    client_udp_bind_number:uint16;
+}
+
+table HandshakeResponse {
+    accepted:bool;
+    reject_reason:HandshakeRejectReason;
+    server_protocol_version:string;
+    server_schema_sha256:string;
+    assigned_actor_id:uint64;
+    assigned_team_id:uint32;
+    initial_sector_id:uint64;
+    server_udp_bind_number:uint16;
+    match_config:MatchConfig;
+}
+
+table ClientInputCommand {
+    actor_id:uint64;
+    input_sequence:uint64;
+    ack_server_tick:uint64;
+    client_timestamp_ms:int64;
+    expected_locomotion_mode:LocomotionMode;
+
+    look_yaw_deg:float;
+    look_pitch_deg:float;
+    look_roll_deg:float;
+    orientation:Quatf;
+
+    aim_origin_cm:Vec3f;
+    aim_direction:Vec3f;
+    move_vector:Vec3f;
+
+    thruster_maneuver:ThrusterManeuver;
+    thruster_duration_ms:int64;
+    weapon_id:uint64;
+
+    fire_requested:bool;
+    reload_weapon_requested:bool;
+    reload_thruster_requested:bool;
+    throw_anti_gravity_grenade_requested:bool;
+}
+
+table CommandAck {
+    input_sequence:uint64;
+    action_kind:DiscreteActionKind;
+    rejection_reason:CommandRejectionReason;
+}
+
+table EffectiveGravityState {
+    gravity_mg:int32;
+    regime:GravityRegime;
+    dominant_field_id:uint64;
+    dominant_event_id:uint64;
+}
+
+table SectorGravitySnapshot {
+    sector_id:uint64;
+    environment:EnvironmentKind;
+    mode:SectorGravityMode;
+    transit_phase:ElevatorTransitPhase;
+    current_gravity_mg:int32;
+    warning_remaining_ms:int64;
+}
+
+table GravityEventSnapshot {
+    event_id:uint64;
+    scope:GravityEventScope;
+    target_sector_id:uint64;
+    kind:GravityEventKind;
+    override_gravity_mg:int32;
+    remaining_ms:int64;
+}
+
+table ThrusterSnapshot {
+    continuous_fuel_units:int32;
+    max_fuel_units:int32;
+    reserve_cartridges:int32;
+    max_reserve_cartridges:int32;
+    status:ThrusterStatus;
+    reload_remaining_ms:int64;
+}
+
+table GrenadeInventorySnapshot {
+    remaining_grenades:int32;
+    max_grenades:int32;
+    cooldown_remaining_ms:int64;
+}
+
+table PlayerStateSnapshot {
+    actor_id:uint64;
+    team_id:uint32;
+    sector_id:uint64;
+
+    position_cm:Vec3f;
+    velocity_cm_per_sec:Vec3f;
+    orientation:Quatf;
+
+    health:int32;
+    max_health:int32;
+    shield:int32;
+    max_shield:int32;
+    lifecycle:CombatantLifecycle;
+
+    surface_contact:SurfaceContact;
+    effective_gravity:EffectiveGravityState;
+    locomotion_mode:LocomotionMode;
+    cover_status:CoverStatus;
+
+    thruster:ThrusterSnapshot;
+    grenade_inventory:GrenadeInventorySnapshot;
+}
+
+table InFlightGrenadeSnapshot {
+    grenade_id:uint64;
+    owner_actor_id:uint64;
+    sector_id:uint64;
+    position_cm:Vec3f;
+    velocity_cm_per_sec:Vec3f;
+    fuse_remaining_ms:int64;
+}
+
+table AntiGravityFieldSnapshot {
+    field_id:uint64;
+    source_grenade_id:uint64;
+    owner_actor_id:uint64;
+    sector_id:uint64;
+    center_cm:Vec3f;
+    radius_cm:int32;
+    lift_gravity_mg:int32;
+    remaining_ms:int64;
+}
+
+table WireDomainEvent {
+    type:DomainEventType;
+    actor_id:uint64;
+    secondary_actor_id:uint64;
+    sector_id:uint64;
+    entity_id:uint64;
+    input_sequence:uint64;
+
+    gravity_mg:int32;
+    duration_ms:int64;
+    value_a:int32;
+    value_b:int32;
+    value_c:int32;
+
+    sector_gravity_mode:SectorGravityMode;
+    elevator_phase:ElevatorTransitPhase;
+    gravity_event_scope:GravityEventScope;
+    gravity_event_kind:GravityEventKind;
+    gravity_regime:GravityRegime;
+    previous_locomotion_mode:LocomotionMode;
+    next_locomotion_mode:LocomotionMode;
+    previous_cover_status:CoverStatus;
+    next_cover_status:CoverStatus;
+    thruster_maneuver:ThrusterManeuver;
+    weapon_ballistics:WeaponBallisticsKind;
+    projectile_gravity_mode:ProjectileGravityMode;
+    hit_outcome:HitResolutionOutcome;
+    hit_zone:HitZone;
+    action_kind:DiscreteActionKind;
+    rejection_reason:CommandRejectionReason;
+}
+
+table ServerWorldSnapshot {
+    server_tick:uint64;
+    server_time_ms:int64;
+    command_acks:[CommandAck];
+    sectors:[SectorGravitySnapshot];
+    active_global_gravity_event:GravityEventSnapshot;
+    players:[PlayerStateSnapshot];
+    in_flight_grenades:[InFlightGrenadeSnapshot];
+    active_anti_gravity_fields:[AntiGravityFieldSnapshot];
+    events:[WireDomainEvent];
+}
+
+table HeartbeatPing {
+    client_time_ms:int64;
+}
+
+table HeartbeatPong {
+    client_time_ms:int64;
+    server_time_ms:int64;
+}
+
+union WirePayload {
+    HandshakeRequest,
+    HandshakeResponse,
+    ClientInputCommand,
+    ServerWorldSnapshot,
+    HeartbeatPing,
+    HeartbeatPong
+}
+
+table WirePacket {
+    payload:WirePayload;
+}
+
+root_type WirePacket;
