@@ -1,0 +1,32 @@
+# Build outputs
+build/
+out/
+cmake-build-*/
+compile_commands.json
+
+# Packaging and temporary artifacts
+_CPack_Packages/
+doc/*-residual.md
+Doc/*-residual.md
+frozen-tests*.json
+pending-resume.json
+*.patch
+*.log
+*:Zone.Identifier
+
+# Secrets
+*_secret*
+*_access_key*
+
+# Unreal Engine generated artifacts
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# IDE and toolchain artifacts
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
