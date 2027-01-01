@@ -6,6 +6,7 @@
 
 #include "Interface/ICommandDispatcher.h"
 #include "Network/NetworkClientConfig.h"
+#include "Network/NetworkExport.h"
 #include "Replication/PlayerCommand.h"
 #include "Replication/WorldSnapshot.h"
 
@@ -13,7 +14,7 @@ namespace hyperion::network {
 
 struct HyperionSocketClientImpl;
 
-class HyperionSocketClient final : public domain::ICommandDispatcher {
+class HYPERIONNETWORK_API HyperionSocketClient final : public domain::ICommandDispatcher {
  public:
   HyperionSocketClient();
   ~HyperionSocketClient() override;

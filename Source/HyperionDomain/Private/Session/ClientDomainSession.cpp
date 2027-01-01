@@ -194,10 +194,10 @@ auto ClientDomainSession::SubmitPlayerInput(
     cmd.fire_requested = raw_input.fire_pressed;
 
     if (raw_input.reload_thruster_pressed) {
-      const ThrusterReloadCheck check = thruster_policy_->CanReloadCartridge(
+      const ThrusterReloadCheck reload_check = thruster_policy_->CanReloadCartridge(
           local_player->thruster,
           pending_tracker_.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
-      if (check == ThrusterReloadCheck::Allowed) {
+      if (reload_check == ThrusterReloadCheck::Allowed) {
         started_reload = pending_tracker_.TryBeginAction(
             DiscreteActionKind::ReloadThrusterCartridge,
             sequence,
@@ -205,7 +205,7 @@ auto ClientDomainSession::SubmitPlayerInput(
             config_.pending_command_timeout_ms);
         cmd.reload_thruster_requested = started_reload;
       } else {
-        result.blocked_reload_reason = check;
+        result.blocked_reload_reason = reload_check;
       }
     }
 
@@ -225,10 +225,10 @@ auto ClientDomainSession::SubmitPlayerInput(
       if (bio_check != WeaponUseCheck::Allowed) {
         result.blocked_weapon_use_reason = bio_check;
       } else {
-        const GrenadeThrowCheck check = anti_gravity_policy_->CanThrowGrenade(
+        const GrenadeThrowCheck grenade_check = anti_gravity_policy_->CanThrowGrenade(
             local_player->grenade_inventory,
             pending_tracker_.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
-        if (check == GrenadeThrowCheck::Allowed) {
+        if (grenade_check == GrenadeThrowCheck::Allowed) {
           started_grenade = pending_tracker_.TryBeginAction(
               DiscreteActionKind::ThrowAntiGravityGrenade,
               sequence,
@@ -236,7 +236,7 @@ auto ClientDomainSession::SubmitPlayerInput(
               config_.pending_command_timeout_ms);
           cmd.throw_anti_gravity_grenade_requested = started_grenade;
         } else {
-          result.blocked_grenade_reason = check;
+          result.blocked_grenade_reason = grenade_check;
         }
       }
     }
@@ -261,13 +261,13 @@ auto ClientDomainSession::SubmitPlayerInput(
       } else {
         const std::int32_t dist_cm = static_cast<std::int32_t>(
             Length(local_player->pose.position_cm - target->pose.position_cm));
-        const CaptureActionCheck check = capture_policy_->CanBeginBiometricCapture(
+        const CaptureActionCheck capture_check = capture_policy_->CanBeginBiometricCapture(
             *local_player,
             *target,
             dist_cm,
             pending_tracker_.IsPending(DiscreteActionKind::BeginBiometricCapture),
             config_.capture_rules);
-        if (check == CaptureActionCheck::Allowed) {
+        if (capture_check == CaptureActionCheck::Allowed) {
           started_capture = pending_tracker_.TryBeginAction(
               DiscreteActionKind::BeginBiometricCapture,
               sequence,
@@ -275,7 +275,7 @@ auto ClientDomainSession::SubmitPlayerInput(
               config_.pending_command_timeout_ms);
           cmd.begin_biometric_capture_requested = started_capture;
         } else {
-          result.blocked_capture_reason = check;
+          result.blocked_capture_reason = capture_check;
         }
       }
     }
@@ -287,13 +287,13 @@ auto ClientDomainSession::SubmitPlayerInput(
       } else {
         const std::int32_t dist_cm = static_cast<std::int32_t>(
             Length(local_player->pose.position_cm - target->pose.position_cm));
-        const RescueActionCheck check = capture_policy_->CanBeginAllyRescue(
+        const RescueActionCheck rescue_check = capture_policy_->CanBeginAllyRescue(
             *local_player,
             *target,
             dist_cm,
             pending_tracker_.IsPending(DiscreteActionKind::BeginAllyRescue),
             config_.capture_rules);
-        if (check == RescueActionCheck::Allowed) {
+        if (rescue_check == RescueActionCheck::Allowed) {
           started_rescue = pending_tracker_.TryBeginAction(
               DiscreteActionKind::BeginAllyRescue,
               sequence,
@@ -301,28 +301,28 @@ auto ClientDomainSession::SubmitPlayerInput(
               config_.pending_command_timeout_ms);
           cmd.begin_ally_rescue_requested = started_rescue;
         } else {
-          result.blocked_rescue_reason = check;
+          result.blocked_rescue_reason = rescue_check;
         }
       }
     }
 
     if (raw_input.laser_charge_held) {
-      const LaserChargeCheck check = laser_sniper_policy_->CanChargeLaser(
+      const LaserChargeCheck laser_check = laser_sniper_policy_->CanChargeLaser(
           *local_player,
           config_.laser_sniper_rules,
           *faction_combat_policy_);
-      if (check == LaserChargeCheck::Allowed) {
+      if (laser_check == LaserChargeCheck::Allowed) {
         cmd.laser_charge_held = true;
       } else {
-        result.blocked_laser_charge_reason = check;
+        result.blocked_laser_charge_reason = laser_check;
       }
     }
 
     if (raw_input.toggle_optical_shroud_pressed) {
-      const ShroudToggleCheck check = laser_sniper_policy_->CanToggleShroud(
+      const ShroudToggleCheck shroud_check = laser_sniper_policy_->CanToggleShroud(
           *local_player,
           pending_tracker_.IsPending(DiscreteActionKind::ToggleOpticalShroud));
-      if (check == ShroudToggleCheck::Allowed) {
+      if (shroud_check == ShroudToggleCheck::Allowed) {
         started_shroud_toggle = pending_tracker_.TryBeginAction(
             DiscreteActionKind::ToggleOpticalShroud,
             sequence,
@@ -330,7 +330,7 @@ auto ClientDomainSession::SubmitPlayerInput(
             config_.pending_command_timeout_ms);
         cmd.toggle_optical_shroud_requested = started_shroud_toggle;
       } else {
-        result.blocked_shroud_reason = check;
+        result.blocked_shroud_reason = shroud_check;
       }
     }
 

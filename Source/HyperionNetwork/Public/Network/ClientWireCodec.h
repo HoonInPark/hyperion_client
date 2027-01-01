@@ -10,6 +10,7 @@
 
 #include "Core/DomainIds.h"
 #include "Network/NetworkClientConfig.h"
+#include "Network/NetworkExport.h"
 #include "Replication/PlayerCommand.h"
 #include "Replication/WorldSnapshot.h"
 
@@ -17,7 +18,7 @@ namespace hyperion::network {
 
 inline constexpr std::size_t kMaxWirePacketBytes = 65536;
 
-class ClientWireCodec final {
+class HYPERIONNETWORK_API ClientWireCodec final {
  public:
   static auto ExpectedProtocolVersion() -> std::string_view;
   static auto ExpectedSchemaSha256() -> std::string_view;

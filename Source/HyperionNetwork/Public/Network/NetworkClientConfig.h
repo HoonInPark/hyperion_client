@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Core/DomainIds.h"
+#include "Network/NetworkExport.h"
 #include "Session/MatchConfig.h"
 
 namespace hyperion::network {
@@ -22,7 +23,7 @@ enum class HandshakeStatus : std::uint8_t {
   UnknownRejected,
 };
 
-struct NetworkClientConfig {
+struct HYPERIONNETWORK_API NetworkClientConfig {
   std::string server_host = "127.0.0.1";
   std::uint16_t tcp_bind_number = 7777;
   std::uint16_t udp_bind_number = 7778;
@@ -33,7 +34,7 @@ struct NetworkClientConfig {
   domain::Milliseconds socket_timeout_ms = 2000;
 };
 
-struct HandshakeOutcome {
+struct HYPERIONNETWORK_API HandshakeOutcome {
   HandshakeStatus status = HandshakeStatus::SocketConnectFailed;
   domain::EntityId assigned_actor_id = domain::kInvalidEntityId;
   domain::TeamId assigned_team_id = domain::kInvalidTeamId;
