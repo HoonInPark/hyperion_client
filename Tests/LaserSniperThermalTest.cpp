@@ -28,19 +28,16 @@ HYPERION_TEST(HeliosChargeTiersBatteryAndLockChecks) {
   EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::Allowed);
 
   sniper.suit_laser.suit_battery_permille = 50;
-  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction),
-            LaserChargeCheck::SuitBatteryTooLowForCharge);
+  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::SuitBatteryTooLowForCharge);
 
   sniper.suit_laser.suit_battery_permille = 500;
   sniper.suit_laser.shroud_state          = OpticalShroudState::ForcedAutoVent;
-  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction),
-            LaserChargeCheck::ForcedAutoVentCooldown);
+  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::ForcedAutoVentCooldown);
   EXPECT_EQ(laser.CanToggleShroud(sniper, false), ShroudToggleCheck::ForcedAutoVentLocked);
 
   sniper.suit_laser.shroud_state = OpticalShroudState::Uncovered;
   sniper.faction                 = FactionKind::Rebel;
-  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction),
-            LaserChargeCheck::WeaponBiometricLocked);
+  EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::WeaponBiometricLocked);
 
   sniper.biometric_weapons[0].lock_phase = BiometricLockPhase::Bricked;
   EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::WeaponBricked);
@@ -64,20 +61,13 @@ HYPERION_TEST(SuitGlowOpticalShroudAndRebelThermalCounter) {
   suit.shroud_state          = OpticalShroudState::Covered;
   suit.thermal_load_permille = 750;
   EXPECT_EQ(laser.EvaluateSuitGlow(suit), SuitGlowLevel::ShroudSuppressed);
-  EXPECT_EQ(laser.EvaluateThermalSignature(suit, cfg),
-            ThermalSignatureLevel::ThermalSpikeOverheated);
+  EXPECT_EQ(laser.EvaluateThermalSignature(suit, cfg), ThermalSignatureLevel::ThermalSpikeOverheated);
 
   const ThermalSignatureLevel spike = laser.EvaluateThermalSignature(suit, cfg);
-  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Inactive, spike, 1500, cfg),
-            ThermalDetectionBand::Undetected);
-  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 2500, cfg),
-            ThermalDetectionBand::ClearSilhouette);
-  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 4000, cfg),
-            ThermalDetectionBand::BrightBeacon);
-  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 7000, cfg),
-            ThermalDetectionBand::FaintResidual);
+  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Inactive, spike, 1500, cfg), ThermalDetectionBand::Undetected);
+  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 2500, cfg), ThermalDetectionBand::ClearSilhouette);
+  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 4000, cfg), ThermalDetectionBand::BrightBeacon);
+  EXPECT_EQ(laser.EvaluateThermalDetectionForObserver(ThermalGoggleState::Active, spike, 7000, cfg), ThermalDetectionBand::FaintResidual);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

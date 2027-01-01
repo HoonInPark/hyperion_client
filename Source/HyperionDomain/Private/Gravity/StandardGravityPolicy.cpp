@@ -29,14 +29,12 @@ auto ClassifyRegime(MilliG gravity_mg) -> GravityRegime {
 } // namespace
 
 StandardGravityPolicy::StandardGravityPolicy(std::shared_ptr<IAntiGravityPolicy> anti_gravity_policy)
-    : anti_gravity_policy_(anti_gravity_policy ? std::move(anti_gravity_policy)
-                                               : std::make_shared<StandardAntiGravityPolicy>()) {}
+    : anti_gravity_policy_(anti_gravity_policy ? std::move(anti_gravity_policy) : std::make_shared<StandardAntiGravityPolicy>()) {}
 
-auto StandardGravityPolicy::ResolveEffectiveGravity(
-    const GlobalGravityState&                  global_gravity,
-    const std::vector<AntiGravityVolumeState>& volumes,
-    const GravityQueryContext&                 query,
-    const AntiGravityRuleConfig&               rule_cfg) const -> EffectiveGravity {
+auto StandardGravityPolicy::ResolveEffectiveGravity(const GlobalGravityState&                  global_gravity,
+                                                    const std::vector<AntiGravityVolumeState>& volumes,
+                                                    const GravityQueryContext&                 query,
+                                                    const AntiGravityRuleConfig&               rule_cfg) const -> EffectiveGravity {
   Vec3   base_accel = global_gravity.acceleration_cm_per_sec2;
   MilliG base_mg    = global_gravity.gravity_mg;
   if (global_gravity.mode == GravityFieldMode::ZeroGravity) {
@@ -55,8 +53,7 @@ auto StandardGravityPolicy::ResolveEffectiveGravity(
       continue;
     }
 
-    if (query.sector_id != kInvalidSectorId && volume.sector_id != kInvalidSectorId &&
-        query.sector_id != volume.sector_id) {
+    if (query.sector_id != kInvalidSectorId && volume.sector_id != kInvalidSectorId && query.sector_id != volume.sector_id) {
       continue;
     }
 

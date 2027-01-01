@@ -1,25 +1,13 @@
 #include "Types/HyperionUnrealTypes.h"
 
-FVector FHyperionTypeAdapter::ToUeVector(const hyperion::domain::Vec3& Value) {
-  return FVector(
-      static_cast<double>(Value.x),
-      static_cast<double>(Value.y),
-      static_cast<double>(Value.z));
-}
+FVector FHyperionTypeAdapter::ToUeVector(const hyperion::domain::Vec3& Value) { return FVector(static_cast<double>(Value.x), static_cast<double>(Value.y), static_cast<double>(Value.z)); }
 
 hyperion::domain::Vec3 FHyperionTypeAdapter::FromUeVector(const FVector& Value) {
-  return hyperion::domain::Vec3{
-      static_cast<float>(Value.X),
-      static_cast<float>(Value.Y),
-      static_cast<float>(Value.Z)};
+  return hyperion::domain::Vec3{static_cast<float>(Value.X), static_cast<float>(Value.Y), static_cast<float>(Value.Z)};
 }
 
 FQuat FHyperionTypeAdapter::ToUeQuat(const hyperion::domain::Quat& Value) {
-  FQuat Result(
-      static_cast<double>(Value.x),
-      static_cast<double>(Value.y),
-      static_cast<double>(Value.z),
-      static_cast<double>(Value.w));
+  FQuat Result(static_cast<double>(Value.x), static_cast<double>(Value.y), static_cast<double>(Value.z), static_cast<double>(Value.w));
   Result.Normalize();
   return Result;
 }
@@ -27,25 +15,15 @@ FQuat FHyperionTypeAdapter::ToUeQuat(const hyperion::domain::Quat& Value) {
 hyperion::domain::Quat FHyperionTypeAdapter::FromUeQuat(const FQuat& Value) {
   FQuat Normalized = Value;
   Normalized.Normalize();
-  return hyperion::domain::Quat{
-      static_cast<float>(Normalized.X),
-      static_cast<float>(Normalized.Y),
-      static_cast<float>(Normalized.Z),
-      static_cast<float>(Normalized.W)};
+  return hyperion::domain::Quat{static_cast<float>(Normalized.X), static_cast<float>(Normalized.Y), static_cast<float>(Normalized.Z), static_cast<float>(Normalized.W)};
 }
 
 FRotator FHyperionTypeAdapter::ToUeRotator(const hyperion::domain::LookAngles& Value) {
-  return FRotator(
-      static_cast<double>(Value.pitch_deg),
-      static_cast<double>(Value.yaw_deg),
-      static_cast<double>(Value.roll_deg));
+  return FRotator(static_cast<double>(Value.pitch_deg), static_cast<double>(Value.yaw_deg), static_cast<double>(Value.roll_deg));
 }
 
 hyperion::domain::LookAngles FHyperionTypeAdapter::FromUeRotator(const FRotator& Value) {
-  return hyperion::domain::LookAngles{
-      static_cast<float>(Value.Yaw),
-      static_cast<float>(Value.Pitch),
-      static_cast<float>(Value.Roll)};
+  return hyperion::domain::LookAngles{static_cast<float>(Value.Yaw), static_cast<float>(Value.Pitch), static_cast<float>(Value.Roll)};
 }
 
 FVector FHyperionTypeAdapter::ToUeGravityDirection(const hyperion::domain::EffectiveGravity& Gravity) {
@@ -294,9 +272,8 @@ EHyperionExtractionStage FHyperionTypeAdapter::ToExtractionStage(hyperion::domai
   return EHyperionExtractionStage::Idle;
 }
 
-FHyperionCombatantViewState FHyperionTypeAdapter::ToCombatantViewState(
-    const hyperion::domain::PlayerRenderView& Player,
-    hyperion::domain::EntityId                LocalPlayerId) {
+FHyperionCombatantViewState FHyperionTypeAdapter::ToCombatantViewState(const hyperion::domain::PlayerRenderView& Player,
+                                                                       hyperion::domain::EntityId                LocalPlayerId) {
   FHyperionCombatantViewState Out;
   Out.EntityId                = static_cast<int64>(Player.entity_id);
   Out.TeamId                  = static_cast<int32>(Player.team_id);
@@ -336,8 +313,7 @@ FHyperionCombatantViewState FHyperionTypeAdapter::ToCombatantViewState(
   return Out;
 }
 
-FHyperionAntiGravityFieldView FHyperionTypeAdapter::ToFieldView(
-    const hyperion::domain::AntiGravityVolumeState& Volume) {
+FHyperionAntiGravityFieldView FHyperionTypeAdapter::ToFieldView(const hyperion::domain::AntiGravityVolumeState& Volume) {
   FHyperionAntiGravityFieldView Out;
   Out.VolumeId            = static_cast<int64>(Volume.volume_id);
   Out.OwnerEntityId       = static_cast<int64>(Volume.owner_entity_id);
@@ -349,11 +325,10 @@ FHyperionAntiGravityFieldView FHyperionTypeAdapter::ToFieldView(
   return Out;
 }
 
-FHyperionWorldHudState FHyperionTypeAdapter::ToWorldHudState(
-    const hyperion::domain::WorldRenderView& RenderView,
-    hyperion::domain::SessionConnectionState ConnectionState,
-    hyperion::domain::ServerTick             AuthoritativeTick,
-    hyperion::domain::EntityId               LocalPlayerId) {
+FHyperionWorldHudState FHyperionTypeAdapter::ToWorldHudState(const hyperion::domain::WorldRenderView& RenderView,
+                                                             hyperion::domain::SessionConnectionState ConnectionState,
+                                                             hyperion::domain::ServerTick             AuthoritativeTick,
+                                                             hyperion::domain::EntityId               LocalPlayerId) {
   FHyperionWorldHudState Out;
   Out.ConnectionState          = ToConnectionState(ConnectionState);
   Out.AuthoritativeTick        = static_cast<int64>(AuthoritativeTick);

@@ -14,21 +14,17 @@ class HYPERIONDOMAIN_API PendingCommandTracker final {
  public:
   auto IsPending(DiscreteActionKind kind) const -> bool;
 
-  auto TryBeginAction(
-      DiscreteActionKind kind,
-      InputSequence      sequence,
-      Milliseconds       now_ms,
-      Milliseconds       timeout_ms) -> bool;
+  auto TryBeginAction(DiscreteActionKind kind,
+                      InputSequence      sequence,
+                      Milliseconds       now_ms,
+                      Milliseconds       timeout_ms) -> bool;
 
-  auto CancelAction(
-      DiscreteActionKind kind,
-      InputSequence      sequence) -> void;
+  auto CancelAction(DiscreteActionKind kind,
+                    InputSequence      sequence) -> void;
 
-  auto ApplyAck(
-      const CommandAck& ack) -> std::optional<PendingActionRecord>;
+  auto ApplyAck(const CommandAck& ack) -> std::optional<PendingActionRecord>;
 
-  auto ExpireStale(
-      Milliseconds now_ms) -> std::vector<PendingActionRecord>;
+  auto ExpireStale(Milliseconds now_ms) -> std::vector<PendingActionRecord>;
 
   auto ClearAll() -> void;
 

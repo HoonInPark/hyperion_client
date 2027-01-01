@@ -52,25 +52,15 @@ auto MapEnvironment(fb::EnvironmentKind env) -> domain::EnvironmentRegionKind {
   return domain::EnvironmentRegionKind::Earth;
 }
 
-auto MapGravityRegime(fb::GravityRegime regime) -> domain::GravityRegime {
-  return static_cast<domain::GravityRegime>(regime);
-}
+auto MapGravityRegime(fb::GravityRegime regime) -> domain::GravityRegime { return static_cast<domain::GravityRegime>(regime); }
 
-auto MapSectorGravityMode(fb::SectorGravityMode mode) -> domain::SectorGravityMode {
-  return static_cast<domain::SectorGravityMode>(mode);
-}
+auto MapSectorGravityMode(fb::SectorGravityMode mode) -> domain::SectorGravityMode { return static_cast<domain::SectorGravityMode>(mode); }
 
-auto MapElevatorPhase(fb::ElevatorTransitPhase phase) -> domain::ElevatorTransitPhase {
-  return static_cast<domain::ElevatorTransitPhase>(phase);
-}
+auto MapElevatorPhase(fb::ElevatorTransitPhase phase) -> domain::ElevatorTransitPhase { return static_cast<domain::ElevatorTransitPhase>(phase); }
 
-auto MapGravityEventScope(fb::GravityEventScope scope) -> domain::GravityEventScope {
-  return static_cast<domain::GravityEventScope>(scope);
-}
+auto MapGravityEventScope(fb::GravityEventScope scope) -> domain::GravityEventScope { return static_cast<domain::GravityEventScope>(scope); }
 
-auto MapGravityEventKind(fb::GravityEventKind kind) -> domain::GravityEventKind {
-  return static_cast<domain::GravityEventKind>(kind);
-}
+auto MapGravityEventKind(fb::GravityEventKind kind) -> domain::GravityEventKind { return static_cast<domain::GravityEventKind>(kind); }
 
 auto MapLocomotionToWire(domain::ControlMode mode) -> fb::LocomotionMode {
   switch (mode) {
@@ -120,12 +110,11 @@ auto MapSurfaceContactFromWire(fb::SurfaceContact contact) -> domain::GroundCont
   return domain::GroundContactState::OnSurface;
 }
 
-auto MapThrusterStatusFromWire(fb::ThrusterStatus status, domain::ControlMode mode)
-    -> domain::ThrusterStatus {
+auto MapThrusterStatusFromWire(fb::ThrusterStatus  status,
+                               domain::ControlMode mode) -> domain::ThrusterStatus {
   switch (status) {
     case fb::ThrusterStatus::Ready:
-      return (mode == domain::ControlMode::Grounded) ? domain::ThrusterStatus::InactiveInGravity
-                                                     : domain::ThrusterStatus::Ready;
+      return (mode == domain::ControlMode::Grounded) ? domain::ThrusterStatus::InactiveInGravity : domain::ThrusterStatus::Ready;
     case fb::ThrusterStatus::Reloading:
       return domain::ThrusterStatus::Reloading;
     case fb::ThrusterStatus::Depleted:
@@ -152,30 +141,23 @@ auto MapRejectReason(fb::HandshakeRejectReason reason) -> HandshakeStatus {
 
 auto DeriveGravityFieldMode(const domain::SectorGravityState& sector) -> domain::GravityFieldMode {
   if (sector.warning_remaining_ms > 0) {
-    return (sector.current_gravity_mg == 0) ? domain::GravityFieldMode::TransitioningToGravity
-                                            : domain::GravityFieldMode::TransitioningToZeroG;
+    return (sector.current_gravity_mg == 0) ? domain::GravityFieldMode::TransitioningToGravity : domain::GravityFieldMode::TransitioningToZeroG;
   }
-  if (sector.current_gravity_mg == 0 ||
-      sector.mode == domain::SectorGravityMode::ArtificialOffline ||
-      sector.mode == domain::SectorGravityMode::CoreTransitZeroG) {
+  if (sector.current_gravity_mg == 0 || sector.mode == domain::SectorGravityMode::ArtificialOffline || sector.mode == domain::SectorGravityMode::CoreTransitZeroG) {
     return domain::GravityFieldMode::ZeroGravity;
   }
-  if (sector.current_gravity_mg < 0 ||
-      sector.mode == domain::SectorGravityMode::ArtificialInverted) {
+  if (sector.current_gravity_mg < 0 || sector.mode == domain::SectorGravityMode::ArtificialInverted) {
     return domain::GravityFieldMode::Inverted;
   }
   return domain::GravityFieldMode::Normal;
 }
 
 auto DeriveGravityCause(const domain::SectorGravityState& sector) -> domain::GravityCause {
-  if (sector.region == domain::EnvironmentRegionKind::EarthCoreElevator ||
-      sector.mode == domain::SectorGravityMode::CoreTransitZeroG) {
+  if (sector.region == domain::EnvironmentRegionKind::EarthCoreElevator || sector.mode == domain::SectorGravityMode::CoreTransitZeroG) {
     return domain::GravityCause::EarthCoreElevatorTransit;
   }
   if (sector.region == domain::EnvironmentRegionKind::Starship) {
-    return (sector.mode == domain::SectorGravityMode::ArtificialOffline)
-               ? domain::GravityCause::StarshipGeneratorOffline
-               : domain::GravityCause::StarshipGenerator;
+    return (sector.mode == domain::SectorGravityMode::ArtificialOffline) ? domain::GravityCause::StarshipGeneratorOffline : domain::GravityCause::StarshipGenerator;
   }
   return domain::GravityCause::PlanetaryDefault;
 }
@@ -220,35 +202,34 @@ auto DecodeMatchConfig(const fb::MatchConfig* cfg) -> domain::MatchConfig {
   return out;
 }
 
-auto DecodeDomainEvent(const fb::WireDomainEvent& ev, domain::ServerTick tick)
-    -> std::optional<domain::DomainEvent> {
+auto DecodeDomainEvent(const fb::WireDomainEvent& ev,
+                       domain::ServerTick         tick) -> std::optional<domain::DomainEvent> {
   domain::DomainEvent out{};
-  out.server_tick           = tick;
-  out.entity_id             = ev.actor_id();
-  out.secondary_entity_id   = ev.secondary_actor_id();
-  out.sector_id             = ev.sector_id();
-  out.volume_id             = ev.entity_id();
-  out.input_sequence        = ev.input_sequence();
-  out.gravity_mg            = ev.gravity_mg();
-  out.duration_ms           = ev.duration_ms();
-  out.value_a               = ev.value_a();
-  out.value_b               = ev.value_b();
-  out.value_c               = ev.value_c();
-  out.sector_gravity_mode   = MapSectorGravityMode(ev.sector_gravity_mode());
-  out.elevator_phase        = MapElevatorPhase(ev.elevator_phase());
-  out.gravity_event_scope   = MapGravityEventScope(ev.gravity_event_scope());
-  out.gravity_event_kind    = MapGravityEventKind(ev.gravity_event_kind());
-  out.gravity_regime        = MapGravityRegime(ev.gravity_regime());
-  out.previous_control_mode = MapLocomotionFromWire(ev.previous_locomotion_mode());
-  out.current_control_mode  = MapLocomotionFromWire(ev.next_locomotion_mode());
-  out.thruster_maneuver     = static_cast<domain::ThrusterManeuver>(ev.thruster_maneuver());
-  out.weapon_ballistics     = static_cast<domain::WeaponBallisticsKind>(ev.weapon_ballistics());
-  out.projectile_gravity_mode =
-      static_cast<domain::ProjectileGravityMode>(ev.projectile_gravity_mode());
-  out.hit_outcome      = static_cast<domain::HitResolutionOutcome>(ev.hit_outcome());
-  out.hit_zone         = static_cast<domain::HitZone>(ev.hit_zone());
-  out.action_kind      = static_cast<domain::DiscreteActionKind>(ev.action_kind());
-  out.rejection_reason = static_cast<domain::CommandRejectionReason>(ev.rejection_reason());
+  out.server_tick             = tick;
+  out.entity_id               = ev.actor_id();
+  out.secondary_entity_id     = ev.secondary_actor_id();
+  out.sector_id               = ev.sector_id();
+  out.volume_id               = ev.entity_id();
+  out.input_sequence          = ev.input_sequence();
+  out.gravity_mg              = ev.gravity_mg();
+  out.duration_ms             = ev.duration_ms();
+  out.value_a                 = ev.value_a();
+  out.value_b                 = ev.value_b();
+  out.value_c                 = ev.value_c();
+  out.sector_gravity_mode     = MapSectorGravityMode(ev.sector_gravity_mode());
+  out.elevator_phase          = MapElevatorPhase(ev.elevator_phase());
+  out.gravity_event_scope     = MapGravityEventScope(ev.gravity_event_scope());
+  out.gravity_event_kind      = MapGravityEventKind(ev.gravity_event_kind());
+  out.gravity_regime          = MapGravityRegime(ev.gravity_regime());
+  out.previous_control_mode   = MapLocomotionFromWire(ev.previous_locomotion_mode());
+  out.current_control_mode    = MapLocomotionFromWire(ev.next_locomotion_mode());
+  out.thruster_maneuver       = static_cast<domain::ThrusterManeuver>(ev.thruster_maneuver());
+  out.weapon_ballistics       = static_cast<domain::WeaponBallisticsKind>(ev.weapon_ballistics());
+  out.projectile_gravity_mode = static_cast<domain::ProjectileGravityMode>(ev.projectile_gravity_mode());
+  out.hit_outcome             = static_cast<domain::HitResolutionOutcome>(ev.hit_outcome());
+  out.hit_zone                = static_cast<domain::HitZone>(ev.hit_zone());
+  out.action_kind             = static_cast<domain::DiscreteActionKind>(ev.action_kind());
+  out.rejection_reason        = static_cast<domain::CommandRejectionReason>(ev.rejection_reason());
 
   switch (ev.type()) {
     case fb::DomainEventType::SectorGravityChanged:
@@ -322,18 +303,15 @@ auto DecodeDomainEvent(const fb::WireDomainEvent& ev, domain::ServerTick tick)
       out.kind = domain::DomainEventKind::CombatantEliminated;
       return out;
     case fb::DomainEventType::CommandAcknowledged:
-      out.kind = (out.rejection_reason == domain::CommandRejectionReason::None)
-                     ? domain::DomainEventKind::CommandAcknowledged
-                     : domain::DomainEventKind::CommandRejected;
+      out.kind = (out.rejection_reason == domain::CommandRejectionReason::None) ? domain::DomainEventKind::CommandAcknowledged : domain::DomainEventKind::CommandRejected;
       return out;
   }
   return std::nullopt;
 }
 
-auto FinalizePacket(
-    flatbuffers::FlatBufferBuilder& builder,
-    fb::WirePayload                 payload_type,
-    flatbuffers::Offset<void>       payload_offset) -> std::vector<std::uint8_t> {
+auto FinalizePacket(flatbuffers::FlatBufferBuilder& builder,
+                    fb::WirePayload                 payload_type,
+                    flatbuffers::Offset<void>       payload_offset) -> std::vector<std::uint8_t> {
   const auto packet = fb::CreateWirePacket(builder, payload_type, payload_offset);
   builder.Finish(packet);
   const std::uint8_t* ptr = builder.GetBufferPointer();
@@ -342,16 +320,11 @@ auto FinalizePacket(
 
 } // namespace
 
-auto ClientWireCodec::ExpectedProtocolVersion() -> std::string_view {
-  return kExpectedProtocolVersion;
-}
+auto ClientWireCodec::ExpectedProtocolVersion() -> std::string_view { return kExpectedProtocolVersion; }
 
-auto ClientWireCodec::ExpectedSchemaSha256() -> std::string_view {
-  return kExpectedSchemaSha256;
-}
+auto ClientWireCodec::ExpectedSchemaSha256() -> std::string_view { return kExpectedSchemaSha256; }
 
-auto ClientWireCodec::FrameTcpPacket(
-    std::span<const std::uint8_t> payload) -> std::vector<std::uint8_t> {
+auto ClientWireCodec::FrameTcpPacket(std::span<const std::uint8_t> payload) -> std::vector<std::uint8_t> {
   const std::uint32_t       len = static_cast<std::uint32_t>(payload.size());
   std::vector<std::uint8_t> framed;
   framed.reserve(4 + payload.size());
@@ -363,17 +336,14 @@ auto ClientWireCodec::FrameTcpPacket(
   return framed;
 }
 
-auto ClientWireCodec::TryExtractTcpFrame(
-    std::vector<std::uint8_t>& recv_buf,
-    std::vector<std::uint8_t>& out_payload) -> bool {
+auto ClientWireCodec::TryExtractTcpFrame(std::vector<std::uint8_t>& recv_buf,
+                                         std::vector<std::uint8_t>& out_payload) -> bool {
   if (recv_buf.size() < 4) {
     return false;
   }
 
-  const std::uint32_t len = static_cast<std::uint32_t>(recv_buf[0]) |
-                            (static_cast<std::uint32_t>(recv_buf[1]) << 8) |
-                            (static_cast<std::uint32_t>(recv_buf[2]) << 16) |
-                            (static_cast<std::uint32_t>(recv_buf[3]) << 24);
+  const std::uint32_t len =
+      static_cast<std::uint32_t>(recv_buf[0]) | (static_cast<std::uint32_t>(recv_buf[1]) << 8) | (static_cast<std::uint32_t>(recv_buf[2]) << 16) | (static_cast<std::uint32_t>(recv_buf[3]) << 24);
   if (len == 0 || len > kMaxWirePacketBytes) {
     recv_buf.clear();
     return false;
@@ -390,11 +360,10 @@ auto ClientWireCodec::TryExtractTcpFrame(
   return true;
 }
 
-auto ClientWireCodec::EncodeHandshakeRequest(
-    std::string_view protocol_version,
-    std::string_view schema_sha256,
-    std::string_view client_name,
-    std::uint16_t    client_udp_bind_number) -> std::vector<std::uint8_t> {
+auto ClientWireCodec::EncodeHandshakeRequest(std::string_view protocol_version,
+                                             std::string_view schema_sha256,
+                                             std::string_view client_name,
+                                             std::uint16_t    client_udp_bind_number) -> std::vector<std::uint8_t> {
   flatbuffers::FlatBufferBuilder builder(256);
   const auto                     ver_off  = builder.CreateString(protocol_version.data(), protocol_version.size());
   const auto                     sha_off  = builder.CreateString(schema_sha256.data(), schema_sha256.size());
@@ -403,60 +372,45 @@ auto ClientWireCodec::EncodeHandshakeRequest(
   return FinalizePacket(builder, fb::WirePayload::HandshakeRequest, req.Union());
 }
 
-auto ClientWireCodec::EncodeClientInput(
-    const domain::PlayerCommand& command) -> std::vector<std::uint8_t> {
+auto ClientWireCodec::EncodeClientInput(const domain::PlayerCommand& command) -> std::vector<std::uint8_t> {
   flatbuffers::FlatBufferBuilder builder(256);
-  const fb::Quatf                orient(
-      command.orientation.x,
-      command.orientation.y,
-      command.orientation.z,
-      command.orientation.w);
-  const fb::Vec3f aim_origin(
-      command.aim_origin_cm.x,
-      command.aim_origin_cm.y,
-      command.aim_origin_cm.z);
-  const fb::Vec3f aim_dir(
-      command.aim_direction.x,
-      command.aim_direction.y,
-      command.aim_direction.z);
-  const domain::Vec3 move = (command.expected_control_mode == domain::ControlMode::Grounded)
-                                ? domain::Vec3{command.movement.ground_forward, command.movement.ground_strafe, 0.0f}
-                                : command.movement.thrust_vector;
-  const fb::Vec3f    move_vec(move.x, move.y, move.z);
+  const fb::Quatf                orient(command.orientation.x, command.orientation.y, command.orientation.z, command.orientation.w);
+  const fb::Vec3f                aim_origin(command.aim_origin_cm.x, command.aim_origin_cm.y, command.aim_origin_cm.z);
+  const fb::Vec3f                aim_dir(command.aim_direction.x, command.aim_direction.y, command.aim_direction.z);
+  const domain::Vec3             move =
+      (command.expected_control_mode == domain::ControlMode::Grounded) ? domain::Vec3{command.movement.ground_forward, command.movement.ground_strafe, 0.0f} : command.movement.thrust_vector;
+  const fb::Vec3f move_vec(move.x, move.y, move.z);
 
-  const auto cmd_off = fb::CreateClientInputCommand(
-      builder,
-      command.sender_entity_id,
-      command.sequence,
-      command.ack_server_tick,
-      command.client_timestamp_ms,
-      MapLocomotionToWire(command.expected_control_mode),
-      command.look_angles.yaw_deg,
-      command.look_angles.pitch_deg,
-      command.look_angles.roll_deg,
-      &orient,
-      &aim_origin,
-      &aim_dir,
-      &move_vec,
-      static_cast<fb::ThrusterManeuver>(command.thruster_maneuver),
-      command.thruster_duration_ms,
-      command.weapon_id,
-      command.fire_requested,
-      command.reload_weapon_requested,
-      command.reload_thruster_requested,
-      command.throw_anti_gravity_grenade_requested);
+  const auto cmd_off = fb::CreateClientInputCommand(builder,
+                                                    command.sender_entity_id,
+                                                    command.sequence,
+                                                    command.ack_server_tick,
+                                                    command.client_timestamp_ms,
+                                                    MapLocomotionToWire(command.expected_control_mode),
+                                                    command.look_angles.yaw_deg,
+                                                    command.look_angles.pitch_deg,
+                                                    command.look_angles.roll_deg,
+                                                    &orient,
+                                                    &aim_origin,
+                                                    &aim_dir,
+                                                    &move_vec,
+                                                    static_cast<fb::ThrusterManeuver>(command.thruster_maneuver),
+                                                    command.thruster_duration_ms,
+                                                    command.weapon_id,
+                                                    command.fire_requested,
+                                                    command.reload_weapon_requested,
+                                                    command.reload_thruster_requested,
+                                                    command.throw_anti_gravity_grenade_requested);
   return FinalizePacket(builder, fb::WirePayload::ClientInputCommand, cmd_off.Union());
 }
 
-auto ClientWireCodec::EncodeHeartbeatPing(
-    domain::Milliseconds client_time_ms) -> std::vector<std::uint8_t> {
+auto ClientWireCodec::EncodeHeartbeatPing(domain::Milliseconds client_time_ms) -> std::vector<std::uint8_t> {
   flatbuffers::FlatBufferBuilder builder(64);
   const auto                     ping = fb::CreateHeartbeatPing(builder, client_time_ms);
   return FinalizePacket(builder, fb::WirePayload::HeartbeatPing, ping.Union());
 }
 
-auto ClientWireCodec::DecodeHandshakeResponse(
-    std::span<const std::uint8_t> bytes) -> std::optional<HandshakeOutcome> {
+auto ClientWireCodec::DecodeHandshakeResponse(std::span<const std::uint8_t> bytes) -> std::optional<HandshakeOutcome> {
   const fb::WirePacket* packet = VerifyWirePacket(bytes);
   if (packet == nullptr || packet->payload_type() != fb::WirePayload::HandshakeResponse) {
     return std::nullopt;
@@ -486,8 +440,7 @@ auto ClientWireCodec::DecodeHandshakeResponse(
   return out;
 }
 
-auto ClientWireCodec::DecodeWorldSnapshot(
-    std::span<const std::uint8_t> bytes) -> std::optional<domain::WorldSnapshot> {
+auto ClientWireCodec::DecodeWorldSnapshot(std::span<const std::uint8_t> bytes) -> std::optional<domain::WorldSnapshot> {
   const fb::WirePacket* packet = VerifyWirePacket(bytes);
   if (packet == nullptr || packet->payload_type() != fb::WirePayload::ServerWorldSnapshot) {
     return std::nullopt;
@@ -538,12 +491,9 @@ auto ClientWireCodec::DecodeWorldSnapshot(
       out.global_gravity.mode                     = DeriveGravityFieldMode(primary);
       out.global_gravity.cause                    = DeriveGravityCause(primary);
       out.global_gravity.gravity_mg               = primary.current_gravity_mg;
-      out.global_gravity.acceleration_cm_per_sec2 = domain::Vec3{
-          0.0f,
-          0.0f,
-          -static_cast<float>(primary.current_gravity_mg) * domain::kGravityCmPerSec2PerMg};
-      out.global_gravity.transit_phase           = primary.transit_phase;
-      out.global_gravity.transition_remaining_ms = primary.warning_remaining_ms;
+      out.global_gravity.acceleration_cm_per_sec2 = domain::Vec3{0.0f, 0.0f, -static_cast<float>(primary.current_gravity_mg) * domain::kGravityCmPerSec2PerMg};
+      out.global_gravity.transit_phase            = primary.transit_phase;
+      out.global_gravity.transition_remaining_ms  = primary.warning_remaining_ms;
     }
   }
 
@@ -589,19 +539,11 @@ auto ClientWireCodec::DecodeWorldSnapshot(
         domain::EffectiveGravity         eff{};
         eff.gravity_mg               = eg->gravity_mg();
         eff.regime                   = MapGravityRegime(eg->regime());
-        eff.acceleration_cm_per_sec2 = domain::Vec3{
-            0.0f,
-            0.0f,
-            -static_cast<float>(eg->gravity_mg()) * domain::kGravityCmPerSec2PerMg};
-        eff.magnitude_cm_per_sec2 = domain::Length(eff.acceleration_cm_per_sec2);
-        eff.mode                  = (eg->gravity_mg() == 0)
-                                        ? domain::GravityFieldMode::ZeroGravity
-                                        : ((eg->gravity_mg() < 0 || eff.regime == domain::GravityRegime::AntiGravityField)
-                                               ? domain::GravityFieldMode::Inverted
-                                               : domain::GravityFieldMode::Normal);
-        eff.primary_cause         = (eff.regime == domain::GravityRegime::AntiGravityField)
-                                        ? domain::GravityCause::AntiGravityVolume
-                                        : domain::GravityCause::PlanetaryDefault;
+        eff.acceleration_cm_per_sec2 = domain::Vec3{0.0f, 0.0f, -static_cast<float>(eg->gravity_mg()) * domain::kGravityCmPerSec2PerMg};
+        eff.magnitude_cm_per_sec2    = domain::Length(eff.acceleration_cm_per_sec2);
+        eff.mode = (eg->gravity_mg() == 0) ? domain::GravityFieldMode::ZeroGravity
+                                           : ((eg->gravity_mg() < 0 || eff.regime == domain::GravityRegime::AntiGravityField) ? domain::GravityFieldMode::Inverted : domain::GravityFieldMode::Normal);
+        eff.primary_cause = (eff.regime == domain::GravityRegime::AntiGravityField) ? domain::GravityCause::AntiGravityVolume : domain::GravityCause::PlanetaryDefault;
         if (eg->dominant_field_id() != domain::kInvalidVolumeId) {
           eff.influencing_volume_id = eg->dominant_field_id();
         }
@@ -686,9 +628,8 @@ auto ClientWireCodec::DecodeWorldSnapshot(
   return out;
 }
 
-auto ClientWireCodec::DecodeHeartbeatPong(
-    std::span<const std::uint8_t> bytes)
-    -> std::optional<std::pair<domain::Milliseconds, domain::Milliseconds>> {
+auto ClientWireCodec::DecodeHeartbeatPong(std::span<const std::uint8_t> bytes) -> std::optional<std::pair<domain::Milliseconds,
+                                                                                                          domain::Milliseconds>> {
   const fb::WirePacket* packet = VerifyWirePacket(bytes);
   if (packet == nullptr || packet->payload_type() != fb::WirePayload::HeartbeatPong) {
     return std::nullopt;

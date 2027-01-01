@@ -2,12 +2,11 @@
 
 namespace hyperion::domain {
 
-auto StandardCapturePolicy::CanBeginBiometricCapture(
-    const PlayerSnapshot&    actor,
-    const PlayerSnapshot&    target,
-    std::int32_t             distance_cm,
-    bool                     has_pending_capture,
-    const CaptureRuleConfig& cfg) const -> CaptureActionCheck {
+auto StandardCapturePolicy::CanBeginBiometricCapture(const PlayerSnapshot&    actor,
+                                                     const PlayerSnapshot&    target,
+                                                     std::int32_t             distance_cm,
+                                                     bool                     has_pending_capture,
+                                                     const CaptureRuleConfig& cfg) const -> CaptureActionCheck {
   if (has_pending_capture) {
     return CaptureActionCheck::RequestPending;
   }
@@ -28,13 +27,11 @@ auto StandardCapturePolicy::CanBeginBiometricCapture(
     return CaptureActionCheck::TargetAlreadyEliminated;
   }
 
-  if (target.lifecycle != CombatantLifecycle::DownedDbno &&
-      target.lifecycle != CombatantLifecycle::Captured) {
+  if (target.lifecycle != CombatantLifecycle::DownedDbno && target.lifecycle != CombatantLifecycle::Captured) {
     return CaptureActionCheck::TargetNotCapturable;
   }
 
-  if (target.capture_status.captor_hacker_id != kInvalidEntityId &&
-      target.capture_status.captor_hacker_id != actor.entity_id) {
+  if (target.capture_status.captor_hacker_id != kInvalidEntityId && target.capture_status.captor_hacker_id != actor.entity_id) {
     return CaptureActionCheck::AlreadyCapturedByOther;
   }
 
@@ -44,12 +41,8 @@ auto StandardCapturePolicy::CanBeginBiometricCapture(
 
   bool has_extractable_weapon = false;
   for (const BiometricWeaponState& weapon : target.biometric_weapons) {
-    const bool is_advanced =
-        (weapon.category == WeaponCategory::AntiGravityGrenade) ||
-        (weapon.category == WeaponCategory::HeliosLaserSniper);
-    if (is_advanced &&
-        (weapon.lock_phase == BiometricLockPhase::BiometricLocked ||
-         weapon.lock_phase == BiometricLockPhase::Unlocking)) {
+    const bool is_advanced = (weapon.category == WeaponCategory::AntiGravityGrenade) || (weapon.category == WeaponCategory::HeliosLaserSniper);
+    if (is_advanced && (weapon.lock_phase == BiometricLockPhase::BiometricLocked || weapon.lock_phase == BiometricLockPhase::Unlocking)) {
       has_extractable_weapon = true;
       break;
     }
@@ -62,12 +55,11 @@ auto StandardCapturePolicy::CanBeginBiometricCapture(
   return CaptureActionCheck::Allowed;
 }
 
-auto StandardCapturePolicy::CanBeginAllyRescue(
-    const PlayerSnapshot&    actor,
-    const PlayerSnapshot&    target,
-    std::int32_t             distance_cm,
-    bool                     has_pending_rescue,
-    const CaptureRuleConfig& cfg) const -> RescueActionCheck {
+auto StandardCapturePolicy::CanBeginAllyRescue(const PlayerSnapshot&    actor,
+                                               const PlayerSnapshot&    target,
+                                               std::int32_t             distance_cm,
+                                               bool                     has_pending_rescue,
+                                               const CaptureRuleConfig& cfg) const -> RescueActionCheck {
   if (has_pending_rescue) {
     return RescueActionCheck::RequestPending;
   }
@@ -80,8 +72,7 @@ auto StandardCapturePolicy::CanBeginAllyRescue(
     return RescueActionCheck::NotSameFaction;
   }
 
-  if (target.lifecycle != CombatantLifecycle::DownedDbno &&
-      target.lifecycle != CombatantLifecycle::Captured) {
+  if (target.lifecycle != CombatantLifecycle::DownedDbno && target.lifecycle != CombatantLifecycle::Captured) {
     return RescueActionCheck::TargetNotRescuable;
   }
 
@@ -92,9 +83,8 @@ auto StandardCapturePolicy::CanBeginAllyRescue(
   return RescueActionCheck::Allowed;
 }
 
-auto StandardCapturePolicy::ClassifyExtractionStage(
-    std::int32_t       progress_permille,
-    CombatantLifecycle target_lifecycle) const -> BiometricExtractionStage {
+auto StandardCapturePolicy::ClassifyExtractionStage(std::int32_t       progress_permille,
+                                                    CombatantLifecycle target_lifecycle) const -> BiometricExtractionStage {
   if (target_lifecycle == CombatantLifecycle::Eliminated) {
     return BiometricExtractionStage::AbortedBricked;
   }

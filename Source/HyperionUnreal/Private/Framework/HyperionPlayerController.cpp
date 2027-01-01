@@ -17,18 +17,19 @@
 #include "World/HyperionWorldSyncSubsystem.h"
 
 namespace {
-UInputAction* CreateRuntimeAction(UObject* Outer, const TCHAR* Name, EInputActionValueType ValueType) {
+UInputAction* CreateRuntimeAction(UObject*              Outer,
+                                  const TCHAR*          Name,
+                                  EInputActionValueType ValueType) {
   UInputAction* Action = NewObject<UInputAction>(Outer, Name);
   Action->ValueType    = ValueType;
   return Action;
 }
 
-void MapAxis2DKey(
-    UInputMappingContext* Context,
-    UInputAction*         Action,
-    const FKey&           Key,
-    bool                  bSwizzleYXZ,
-    bool                  bNegate) {
+void MapAxis2DKey(UInputMappingContext* Context,
+                  UInputAction*         Action,
+                  const FKey&           Key,
+                  bool                  bSwizzleYXZ,
+                  bool                  bNegate) {
   FEnhancedActionKeyMapping& Mapping = Context->MapKey(Action, Key);
   if (bSwizzleYXZ) {
     UInputModifierSwizzleAxis* Swizzle = NewObject<UInputModifierSwizzleAxis>(Context);
@@ -131,8 +132,7 @@ void AHyperionPlayerController::ApplyInputMappingContext() {
   if (!DefaultMappingContext) {
     return;
   }
-  if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem =
-          ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer())) {
+  if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer())) {
     InputSubsystem->AddMappingContext(DefaultMappingContext, 0);
   }
 }
@@ -205,17 +205,15 @@ void AHyperionPlayerController::PlayerTick(float DeltaTime) {
   GetPlayerViewPoint(AimOrigin, AimRotator);
 
   hyperion::domain::RawPlayerInput RawInput;
-  RawInput.move_forward         = static_cast<float>(MoveAxis.Y);
-  RawInput.move_strafe          = static_cast<float>(MoveAxis.X);
-  RawInput.thrust_vertical      = (bThrustUpHeld ? 1.0f : 0.0f) - (bThrustDownHeld ? 1.0f : 0.0f);
-  RawInput.roll_axis            = RollAxis;
-  RawInput.aim_origin_cm        = FHyperionTypeAdapter::FromUeVector(AimOrigin);
-  RawInput.aim_direction        = FHyperionTypeAdapter::FromUeVector(AimRotator.Vector());
-  RawInput.thruster_maneuver    = bStabilizePressed
-                                      ? hyperion::domain::ThrusterManeuver::Stabilize
-                                      : (bSprintHeld ? hyperion::domain::ThrusterManeuver::Boost : hyperion::domain::ThrusterManeuver::Translate);
-  RawInput.thruster_duration_ms = static_cast<hyperion::domain::Milliseconds>(
-      FMath::Max(0, FMath::RoundToInt(DeltaTime * 1000.0f)));
+  RawInput.move_forward    = static_cast<float>(MoveAxis.Y);
+  RawInput.move_strafe     = static_cast<float>(MoveAxis.X);
+  RawInput.thrust_vertical = (bThrustUpHeld ? 1.0f : 0.0f) - (bThrustDownHeld ? 1.0f : 0.0f);
+  RawInput.roll_axis       = RollAxis;
+  RawInput.aim_origin_cm   = FHyperionTypeAdapter::FromUeVector(AimOrigin);
+  RawInput.aim_direction   = FHyperionTypeAdapter::FromUeVector(AimRotator.Vector());
+  RawInput.thruster_maneuver =
+      bStabilizePressed ? hyperion::domain::ThrusterManeuver::Stabilize : (bSprintHeld ? hyperion::domain::ThrusterManeuver::Boost : hyperion::domain::ThrusterManeuver::Translate);
+  RawInput.thruster_duration_ms               = static_cast<hyperion::domain::Milliseconds>(FMath::Max(0, FMath::RoundToInt(DeltaTime * 1000.0f)));
   RawInput.jump_pressed                       = bJumpPressed;
   RawInput.crouch_cover_pressed               = bCrouchCoverPressed;
   RawInput.sprint_pressed                     = bSprintHeld;
@@ -237,8 +235,7 @@ void AHyperionPlayerController::PlayerTick(float DeltaTime) {
           RawInput.interaction_target_id        = static_cast<hyperion::domain::EntityId>(TargetId);
           const FHyperionWorldHudState HudState = ClientSubsystem->GetLatestHudState();
           if (const AHyperionCombatantActor* TargetActor = WorldSync->FindCombatantActor(TargetId)) {
-            if (HudState.bHasLocalPlayer &&
-                TargetActor->GetCurrentState().Faction == HudState.LocalPlayer.Faction) {
+            if (HudState.bHasLocalPlayer && TargetActor->GetCurrentState().Faction == HudState.LocalPlayer.Faction) {
               RawInput.begin_ally_rescue_pressed = true;
             } else {
               RawInput.begin_biometric_capture_pressed = true;
@@ -253,7 +250,9 @@ void AHyperionPlayerController::PlayerTick(float DeltaTime) {
   ResetOneShotInputs();
 }
 
-void AHyperionPlayerController::HyperionConnect(const FString& Host, int32 TcpBindNumber, int32 UdpBindNumber) {
+void AHyperionPlayerController::HyperionConnect(const FString& Host,
+                                                int32          TcpBindNumber,
+                                                int32          UdpBindNumber) {
   UGameInstance*            GameInstance    = GetGameInstance();
   UHyperionClientSubsystem* ClientSubsystem = GameInstance ? GameInstance->GetSubsystem<UHyperionClientSubsystem>() : nullptr;
   if (!ClientSubsystem) {
@@ -280,13 +279,9 @@ void AHyperionPlayerController::HyperionToggleDebug() {
   }
 }
 
-void AHyperionPlayerController::HandleMoveTriggered(const FInputActionValue& Value) {
-  MoveAxis = Value.Get<FVector2D>();
-}
+void AHyperionPlayerController::HandleMoveTriggered(const FInputActionValue& Value) { MoveAxis = Value.Get<FVector2D>(); }
 
-void AHyperionPlayerController::HandleMoveCleared(const FInputActionValue&) {
-  MoveAxis = FVector2D::ZeroVector;
-}
+void AHyperionPlayerController::HandleMoveCleared(const FInputActionValue&) { MoveAxis = FVector2D::ZeroVector; }
 
 void AHyperionPlayerController::HandleLookTriggered(const FInputActionValue& Value) {
   const FVector2D LookDelta = Value.Get<FVector2D>();
@@ -299,86 +294,48 @@ void AHyperionPlayerController::HandleJumpOrThrustUpStarted(const FInputActionVa
   bThrustUpHeld = true;
 }
 
-void AHyperionPlayerController::HandleJumpOrThrustUpHeld(const FInputActionValue&) {
-  bThrustUpHeld = true;
-}
+void AHyperionPlayerController::HandleJumpOrThrustUpHeld(const FInputActionValue&) { bThrustUpHeld = true; }
 
-void AHyperionPlayerController::HandleJumpOrThrustUpCleared(const FInputActionValue&) {
-  bThrustUpHeld = false;
-}
+void AHyperionPlayerController::HandleJumpOrThrustUpCleared(const FInputActionValue&) { bThrustUpHeld = false; }
 
 void AHyperionPlayerController::HandleCrouchOrThrustDownStarted(const FInputActionValue&) {
   bCrouchCoverPressed = true;
   bThrustDownHeld     = true;
 }
 
-void AHyperionPlayerController::HandleCrouchOrThrustDownHeld(const FInputActionValue&) {
-  bThrustDownHeld = true;
-}
+void AHyperionPlayerController::HandleCrouchOrThrustDownHeld(const FInputActionValue&) { bThrustDownHeld = true; }
 
-void AHyperionPlayerController::HandleCrouchOrThrustDownCleared(const FInputActionValue&) {
-  bThrustDownHeld = false;
-}
+void AHyperionPlayerController::HandleCrouchOrThrustDownCleared(const FInputActionValue&) { bThrustDownHeld = false; }
 
-void AHyperionPlayerController::HandleRollTriggered(const FInputActionValue& Value) {
-  RollAxis = Value.Get<float>();
-}
+void AHyperionPlayerController::HandleRollTriggered(const FInputActionValue& Value) { RollAxis = Value.Get<float>(); }
 
-void AHyperionPlayerController::HandleRollCleared(const FInputActionValue&) {
-  RollAxis = 0.0f;
-}
+void AHyperionPlayerController::HandleRollCleared(const FInputActionValue&) { RollAxis = 0.0f; }
 
-void AHyperionPlayerController::HandleSprintHeld(const FInputActionValue&) {
-  bSprintHeld = true;
-}
+void AHyperionPlayerController::HandleSprintHeld(const FInputActionValue&) { bSprintHeld = true; }
 
-void AHyperionPlayerController::HandleSprintCleared(const FInputActionValue&) {
-  bSprintHeld = false;
-}
+void AHyperionPlayerController::HandleSprintCleared(const FInputActionValue&) { bSprintHeld = false; }
 
-void AHyperionPlayerController::HandleStabilizeStarted(const FInputActionValue&) {
-  bStabilizePressed = true;
-}
+void AHyperionPlayerController::HandleStabilizeStarted(const FInputActionValue&) { bStabilizePressed = true; }
 
-void AHyperionPlayerController::HandleFireHeld(const FInputActionValue&) {
-  bFireHeld = true;
-}
+void AHyperionPlayerController::HandleFireHeld(const FInputActionValue&) { bFireHeld = true; }
 
-void AHyperionPlayerController::HandleFireCleared(const FInputActionValue&) {
-  bFireHeld = false;
-}
+void AHyperionPlayerController::HandleFireCleared(const FInputActionValue&) { bFireHeld = false; }
 
-void AHyperionPlayerController::HandleLaserChargeHeld(const FInputActionValue&) {
-  bLaserChargeHeld = true;
-}
+void AHyperionPlayerController::HandleLaserChargeHeld(const FInputActionValue&) { bLaserChargeHeld = true; }
 
-void AHyperionPlayerController::HandleLaserChargeCleared(const FInputActionValue&) {
-  bLaserChargeHeld = false;
-}
+void AHyperionPlayerController::HandleLaserChargeCleared(const FInputActionValue&) { bLaserChargeHeld = false; }
 
-void AHyperionPlayerController::HandleReloadWeaponStarted(const FInputActionValue&) {
-  bReloadWeaponPressed = true;
-}
+void AHyperionPlayerController::HandleReloadWeaponStarted(const FInputActionValue&) { bReloadWeaponPressed = true; }
 
-void AHyperionPlayerController::HandleReloadThrusterStarted(const FInputActionValue&) {
-  bReloadThrusterPressed = true;
-}
+void AHyperionPlayerController::HandleReloadThrusterStarted(const FInputActionValue&) { bReloadThrusterPressed = true; }
 
-void AHyperionPlayerController::HandleThrowGrenadeStarted(const FInputActionValue&) {
-  bThrowGrenadePressed = true;
-}
+void AHyperionPlayerController::HandleThrowGrenadeStarted(const FInputActionValue&) { bThrowGrenadePressed = true; }
 
-void AHyperionPlayerController::HandleInteractStarted(const FInputActionValue&) {
-  bInteractPressed = true;
-}
+void AHyperionPlayerController::HandleInteractStarted(const FInputActionValue&) { bInteractPressed = true; }
 
-void AHyperionPlayerController::HandleToggleShroudStarted(const FInputActionValue&) {
-  bToggleShroudPressed = true;
-}
+void AHyperionPlayerController::HandleToggleShroudStarted(const FInputActionValue&) { bToggleShroudPressed = true; }
 
-void AHyperionPlayerController::HandleToggleThermalStarted(const FInputActionValue&) {
-  bToggleThermalPressed = true;
-}
+void AHyperionPlayerController::HandleToggleThermalStarted(const FInputActionValue&) { bToggleThermalPressed = true; }
 
 void AHyperionPlayerController::ResetOneShotInputs() {
   bJumpPressed           = false;

@@ -12,7 +12,8 @@ AHyperionAntiGravityFieldActor::AHyperionAntiGravityFieldActor() {
   SetRootComponent(FieldSphere);
 }
 
-void AHyperionAntiGravityFieldActor::ApplyFieldState(const FHyperionAntiGravityFieldView& State, bool bDrawDebug) {
+void AHyperionAntiGravityFieldActor::ApplyFieldState(const FHyperionAntiGravityFieldView& State,
+                                                     bool                                 bDrawDebug) {
   CurrentState = State;
   SetActorLocation(State.CenterCm);
   if (FieldSphere) {
@@ -20,21 +21,10 @@ void AHyperionAntiGravityFieldActor::ApplyFieldState(const FHyperionAntiGravityF
   }
 
   if (bDrawDebug && GetWorld()) {
-    DrawDebugSphere(
-        GetWorld(),
-        State.CenterCm,
-        FMath::Max(1.0f, State.RadiusCm),
-        16,
-        FColor(60, 200, 255),
-        false,
-        0.05f,
-        0,
-        2.0f);
+    DrawDebugSphere(GetWorld(), State.CenterCm, FMath::Max(1.0f, State.RadiusCm), 16, FColor(60, 200, 255), false, 0.05f, 0, 2.0f);
   }
 
   OnFieldStateUpdated(CurrentState);
 }
 
-const FHyperionAntiGravityFieldView& AHyperionAntiGravityFieldActor::GetFieldState() const {
-  return CurrentState;
-}
+const FHyperionAntiGravityFieldView& AHyperionAntiGravityFieldActor::GetFieldState() const { return CurrentState; }

@@ -4,11 +4,10 @@
 
 namespace hyperion::domain {
 
-auto StandardAntiGravityPolicy::DoesVolumeAffectEntity(
-    const AntiGravityVolumeState& volume,
-    EntityId                      target_entity_id,
-    TeamId                        target_team_id,
-    const AntiGravityRuleConfig&  rule_cfg) const -> bool {
+auto StandardAntiGravityPolicy::DoesVolumeAffectEntity(const AntiGravityVolumeState& volume,
+                                                       EntityId                      target_entity_id,
+                                                       TeamId                        target_team_id,
+                                                       const AntiGravityRuleConfig&  rule_cfg) const -> bool {
   if (volume.phase != AntiGravityVolumePhase::Active) {
     return false;
   }
@@ -24,10 +23,9 @@ auto StandardAntiGravityPolicy::DoesVolumeAffectEntity(
   return rule_cfg.affects_enemies;
 }
 
-auto StandardAntiGravityPolicy::EvaluateCoverState(
-    const AntiGravityTargetContext&            target,
-    const std::vector<AntiGravityVolumeState>& volumes,
-    const AntiGravityRuleConfig&               rule_cfg) const -> CoverState {
+auto StandardAntiGravityPolicy::EvaluateCoverState(const AntiGravityTargetContext&            target,
+                                                   const std::vector<AntiGravityVolumeState>& volumes,
+                                                   const AntiGravityRuleConfig&               rule_cfg) const -> CoverState {
   if (target.evaluation_mode == CoverEvaluationMode::TrustServerAuthoritative) {
     return target.server_cover_state;
   }
@@ -45,8 +43,7 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
       continue;
     }
 
-    if (target.sector_id != kInvalidSectorId && volume.sector_id != kInvalidSectorId &&
-        target.sector_id != volume.sector_id) {
+    if (target.sector_id != kInvalidSectorId && volume.sector_id != kInvalidSectorId && target.sector_id != volume.sector_id) {
       continue;
     }
 
@@ -59,8 +56,7 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
       continue;
     }
 
-    const bool lifted_above_cover =
-        target.elevation_above_cover_cm >= rule_cfg.flush_lift_height_threshold_cm;
+    const bool lifted_above_cover = target.elevation_above_cover_cm >= rule_cfg.flush_lift_height_threshold_cm;
     if (rule_cfg.flush_cover_immediately_in_field || lifted_above_cover) {
       return CoverState::FlushedByAntiGravity;
     }
@@ -69,9 +65,8 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
   return CoverState::InCover;
 }
 
-auto StandardAntiGravityPolicy::CanThrowGrenade(
-    const AntiGravityGrenadeInventory& inventory,
-    bool                               has_pending_throw) const -> GrenadeThrowCheck {
+auto StandardAntiGravityPolicy::CanThrowGrenade(const AntiGravityGrenadeInventory& inventory,
+                                                bool                               has_pending_throw) const -> GrenadeThrowCheck {
   if (has_pending_throw) {
     return GrenadeThrowCheck::RequestPending;
   }

@@ -18,11 +18,10 @@ auto PendingCommandTracker::IsPending(DiscreteActionKind kind) const -> bool {
   return pending_slots_[idx.value()].has_value();
 }
 
-auto PendingCommandTracker::TryBeginAction(
-    DiscreteActionKind kind,
-    InputSequence      sequence,
-    Milliseconds       now_ms,
-    Milliseconds       timeout_ms) -> bool {
+auto PendingCommandTracker::TryBeginAction(DiscreteActionKind kind,
+                                           InputSequence      sequence,
+                                           Milliseconds       now_ms,
+                                           Milliseconds       timeout_ms) -> bool {
   if (sequence == kInvalidInputSequence) {
     return false;
   }
@@ -46,9 +45,8 @@ auto PendingCommandTracker::TryBeginAction(
   return true;
 }
 
-auto PendingCommandTracker::CancelAction(
-    DiscreteActionKind kind,
-    InputSequence      sequence) -> void {
+auto PendingCommandTracker::CancelAction(DiscreteActionKind kind,
+                                         InputSequence      sequence) -> void {
   const std::optional<std::size_t> idx = SlotIndex(kind);
   if (!idx.has_value() || !pending_slots_[idx.value()].has_value()) {
     return;
@@ -59,8 +57,7 @@ auto PendingCommandTracker::CancelAction(
   }
 }
 
-auto PendingCommandTracker::ApplyAck(
-    const CommandAck& ack) -> std::optional<PendingActionRecord> {
+auto PendingCommandTracker::ApplyAck(const CommandAck& ack) -> std::optional<PendingActionRecord> {
   const std::optional<std::size_t> idx = SlotIndex(ack.action_kind);
   if (!idx.has_value() || !pending_slots_[idx.value()].has_value()) {
     return std::nullopt;
@@ -75,8 +72,7 @@ auto PendingCommandTracker::ApplyAck(
   return cleared;
 }
 
-auto PendingCommandTracker::ExpireStale(
-    Milliseconds now_ms) -> std::vector<PendingActionRecord> {
+auto PendingCommandTracker::ExpireStale(Milliseconds now_ms) -> std::vector<PendingActionRecord> {
   std::vector<PendingActionRecord> expired;
   for (std::optional<PendingActionRecord>& slot : pending_slots_) {
     if (!slot.has_value()) {

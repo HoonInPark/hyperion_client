@@ -31,19 +31,18 @@ namespace hyperion::domain {
 
 class HYPERIONDOMAIN_API ClientDomainSession final {
  public:
-  ClientDomainSession(
-      EntityId                               local_player_id,
-      ClientSessionConfig                    config,
-      std::shared_ptr<ICommandDispatcher>    command_dispatcher,
-      std::shared_ptr<IDomainEventSink>      event_sink,
-      std::shared_ptr<IGravityPolicy>        gravity_policy         = nullptr,
-      std::shared_ptr<IAntiGravityPolicy>    anti_gravity_policy    = nullptr,
-      std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy = nullptr,
-      std::shared_ptr<IThrusterPolicy>       thruster_policy        = nullptr,
-      std::shared_ptr<IMovementPredictor>    movement_predictor     = nullptr,
-      std::shared_ptr<IFactionCombatPolicy>  faction_combat_policy  = nullptr,
-      std::shared_ptr<ICapturePolicy>        capture_policy         = nullptr,
-      std::shared_ptr<ILaserSniperPolicy>    laser_sniper_policy    = nullptr);
+  ClientDomainSession(EntityId                               local_player_id,
+                      ClientSessionConfig                    config,
+                      std::shared_ptr<ICommandDispatcher>    command_dispatcher,
+                      std::shared_ptr<IDomainEventSink>      event_sink,
+                      std::shared_ptr<IGravityPolicy>        gravity_policy         = nullptr,
+                      std::shared_ptr<IAntiGravityPolicy>    anti_gravity_policy    = nullptr,
+                      std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy = nullptr,
+                      std::shared_ptr<IThrusterPolicy>       thruster_policy        = nullptr,
+                      std::shared_ptr<IMovementPredictor>    movement_predictor     = nullptr,
+                      std::shared_ptr<IFactionCombatPolicy>  faction_combat_policy  = nullptr,
+                      std::shared_ptr<ICapturePolicy>        capture_policy         = nullptr,
+                      std::shared_ptr<ILaserSniperPolicy>    laser_sniper_policy    = nullptr);
 
   auto SetLocalPlayerId(EntityId local_player_id) -> void;
   auto GetLocalPlayerId() const -> EntityId;
@@ -60,16 +59,13 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
   auto SetLocalOrientation(const Quat& orientation) -> void;
   auto GetLocalOrientation() const -> Quat;
 
-  auto SubmitPlayerInput(
-      const RawPlayerInput& raw_input,
-      Milliseconds          client_time_ms) -> CommandSubmissionResult;
+  auto SubmitPlayerInput(const RawPlayerInput& raw_input,
+                         Milliseconds          client_time_ms) -> CommandSubmissionResult;
 
-  auto IngestServerSnapshot(
-      const WorldSnapshot& snapshot) -> SnapshotIngestResult;
+  auto IngestServerSnapshot(const WorldSnapshot& snapshot) -> SnapshotIngestResult;
 
-  auto TickClient(
-      Milliseconds delta_ms,
-      Milliseconds client_time_ms) -> void;
+  auto TickClient(Milliseconds delta_ms,
+                  Milliseconds client_time_ms) -> void;
 
   auto BuildRenderView() const -> std::optional<WorldRenderView>;
   auto BuildRenderViewAt(Milliseconds render_time_ms) const -> std::optional<WorldRenderView>;
@@ -79,50 +75,39 @@ class HYPERIONDOMAIN_API ClientDomainSession final {
   auto EmitEvent(const DomainEvent& event) const -> void;
   auto ResetTransientState() -> void;
 
-  auto FindPlayerSnapshot(
-      const WorldSnapshot& snapshot,
-      EntityId             entity_id) const -> const PlayerSnapshot*;
+  auto FindPlayerSnapshot(const WorldSnapshot& snapshot,
+                          EntityId             entity_id) const -> const PlayerSnapshot*;
 
-  auto FindVolumeState(
-      const std::vector<AntiGravityVolumeState>& volumes,
-      VolumeId                                   volume_id) const -> const AntiGravityVolumeState*;
+  auto FindVolumeState(const std::vector<AntiGravityVolumeState>& volumes,
+                       VolumeId                                   volume_id) const -> const AntiGravityVolumeState*;
 
-  auto FindInFlightGrenade(
-      const std::vector<InFlightGrenadeState>& grenades,
-      GrenadeId                                grenade_id) const -> const InFlightGrenadeState*;
+  auto FindInFlightGrenade(const std::vector<InFlightGrenadeState>& grenades,
+                           GrenadeId                                grenade_id) const -> const InFlightGrenadeState*;
 
-  auto FindPreviousCoverState(
-      EntityId entity_id) const -> std::optional<CoverState>;
+  auto FindPreviousCoverState(EntityId entity_id) const -> std::optional<CoverState>;
 
-  auto FindPreviousLifecycle(
-      EntityId entity_id) const -> std::optional<CombatantLifecycle>;
+  auto FindPreviousLifecycle(EntityId entity_id) const -> std::optional<CombatantLifecycle>;
 
-  auto FindPreviousWeaponLock(
-      EntityId owner_id,
-      WeaponId weapon_id) const -> std::optional<BiometricLockPhase>;
+  auto FindPreviousWeaponLock(EntityId owner_id,
+                              WeaponId weapon_id) const -> std::optional<BiometricLockPhase>;
 
-  auto FindPreviousThermalBand(
-      EntityId entity_id) const -> std::optional<ThermalDetectionBand>;
+  auto FindPreviousThermalBand(EntityId entity_id) const -> std::optional<ThermalDetectionBand>;
 
-  auto ResolveEffectiveGravityForPlayer(
-      const WorldSnapshot&  snapshot,
-      const PlayerSnapshot& player,
-      const Vec3&           position_cm) const -> EffectiveGravity;
+  auto ResolveEffectiveGravityForPlayer(const WorldSnapshot&  snapshot,
+                                        const PlayerSnapshot& player,
+                                        const Vec3&           position_cm) const -> EffectiveGravity;
 
-  auto InterpolateVolumes(
-      const WorldSnapshot& from,
-      const WorldSnapshot& to,
-      float                alpha) const -> std::vector<AntiGravityVolumeState>;
+  auto InterpolateVolumes(const WorldSnapshot& from,
+                          const WorldSnapshot& to,
+                          float                alpha) const -> std::vector<AntiGravityVolumeState>;
 
-  auto InterpolateInFlightGrenades(
-      const WorldSnapshot& from,
-      const WorldSnapshot& to,
-      float                alpha) const -> std::vector<InFlightGrenadeState>;
+  auto InterpolateInFlightGrenades(const WorldSnapshot& from,
+                                   const WorldSnapshot& to,
+                                   float                alpha) const -> std::vector<InFlightGrenadeState>;
 
-  auto InterpolatePose(
-      const PlayerSnapshot& from,
-      const PlayerSnapshot& to,
-      float                 alpha) const -> EntityPose;
+  auto InterpolatePose(const PlayerSnapshot& from,
+                       const PlayerSnapshot& to,
+                       float                 alpha) const -> EntityPose;
 
   EntityId               local_player_id_ = kInvalidEntityId;
   ClientSessionConfig    config_{};

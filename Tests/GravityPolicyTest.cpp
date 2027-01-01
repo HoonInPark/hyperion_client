@@ -44,8 +44,7 @@ HYPERION_TEST(GlobalGravityRegionsAndTransitions) {
   elevator_zero_g.cause                    = GravityCause::EarthCoreElevatorTransit;
   elevator_zero_g.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -981.0f};
   elevator_zero_g.gravity_mg               = kEarthStandardGravityMg;
-  const EffectiveGravity zero_g_eff =
-      policy.ResolveEffectiveGravity(elevator_zero_g, {}, query, rule_cfg);
+  const EffectiveGravity zero_g_eff        = policy.ResolveEffectiveGravity(elevator_zero_g, {}, query, rule_cfg);
   EXPECT_EQ(zero_g_eff.mode, GravityFieldMode::ZeroGravity);
   EXPECT_EQ(zero_g_eff.regime, GravityRegime::ZeroG);
   EXPECT_EQ(zero_g_eff.gravity_mg, kZeroGravityMg);
@@ -92,14 +91,12 @@ HYPERION_TEST(AntiGravityVolumePhaseAndRadiusBoundary) {
   EXPECT_EQ(arming_eff.mode, GravityFieldMode::Normal);
   EXPECT_FALSE(arming_eff.influencing_volume_id.has_value());
 
-  vol.phase = AntiGravityVolumePhase::Collapsing;
-  const EffectiveGravity collapsing_eff =
-      policy.ResolveEffectiveGravity(starship, {vol}, inside, rule_cfg);
+  vol.phase                             = AntiGravityVolumePhase::Collapsing;
+  const EffectiveGravity collapsing_eff = policy.ResolveEffectiveGravity(starship, {vol}, inside, rule_cfg);
   EXPECT_EQ(collapsing_eff.mode, GravityFieldMode::Normal);
 
-  vol.phase = AntiGravityVolumePhase::Active;
-  const EffectiveGravity active_boundary_eff =
-      policy.ResolveEffectiveGravity(starship, {vol}, inside, rule_cfg);
+  vol.phase                                  = AntiGravityVolumePhase::Active;
+  const EffectiveGravity active_boundary_eff = policy.ResolveEffectiveGravity(starship, {vol}, inside, rule_cfg);
   EXPECT_EQ(active_boundary_eff.mode, GravityFieldMode::Inverted);
   EXPECT_EQ(active_boundary_eff.regime, GravityRegime::AntiGravityField);
   EXPECT_EQ(active_boundary_eff.primary_cause, GravityCause::AntiGravityVolume);
@@ -108,8 +105,7 @@ HYPERION_TEST(AntiGravityVolumePhaseAndRadiusBoundary) {
   EXPECT_EQ(active_boundary_eff.gravity_mg, -1400);
   EXPECT_NEAR(active_boundary_eff.acceleration_cm_per_sec2.z, 392.4f, 1.0f);
 
-  const EffectiveGravity outside_eff =
-      policy.ResolveEffectiveGravity(starship, {vol}, outside, rule_cfg);
+  const EffectiveGravity outside_eff = policy.ResolveEffectiveGravity(starship, {vol}, outside, rule_cfg);
   EXPECT_EQ(outside_eff.mode, GravityFieldMode::Normal);
   EXPECT_FALSE(outside_eff.influencing_volume_id.has_value());
 }
@@ -146,20 +142,14 @@ HYPERION_TEST(FriendlyFireTogglesAndOverlappingVolumes) {
   const GravityQueryContext enemy_query{3, 2, 1, Vec3{0.0f, 0.0f, 0.0f}};
   const GravityQueryContext other_sector{3, 2, 9, Vec3{0.0f, 0.0f, 0.0f}};
 
-  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, owner_query, enemies_only).mode,
-            GravityFieldMode::Normal);
-  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, ally_query, enemies_only).mode,
-            GravityFieldMode::Normal);
-  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, other_sector, enemies_only).mode,
-            GravityFieldMode::Normal);
+  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, owner_query, enemies_only).mode, GravityFieldMode::Normal);
+  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, ally_query, enemies_only).mode, GravityFieldMode::Normal);
+  EXPECT_EQ(policy.ResolveEffectiveGravity(base, {weak_vol}, other_sector, enemies_only).mode, GravityFieldMode::Normal);
 
-  const EffectiveGravity overlap_enemy =
-      policy.ResolveEffectiveGravity(base, {weak_vol, strong_vol}, enemy_query, enemies_only);
+  const EffectiveGravity overlap_enemy = policy.ResolveEffectiveGravity(base, {weak_vol, strong_vol}, enemy_query, enemies_only);
   EXPECT_EQ(overlap_enemy.mode, GravityFieldMode::Inverted);
   EXPECT_EQ(overlap_enemy.influencing_volume_id.value(), 20ULL);
   EXPECT_EQ(overlap_enemy.gravity_mg, -1200);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

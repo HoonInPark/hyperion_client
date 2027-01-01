@@ -14,48 +14,35 @@
 
 namespace hyperion::domain {
 
-ClientDomainSession::ClientDomainSession(
-    EntityId                               local_player_id,
-    ClientSessionConfig                    config,
-    std::shared_ptr<ICommandDispatcher>    command_dispatcher,
-    std::shared_ptr<IDomainEventSink>      event_sink,
-    std::shared_ptr<IGravityPolicy>        gravity_policy,
-    std::shared_ptr<IAntiGravityPolicy>    anti_gravity_policy,
-    std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy,
-    std::shared_ptr<IThrusterPolicy>       thruster_policy,
-    std::shared_ptr<IMovementPredictor>    movement_predictor,
-    std::shared_ptr<IFactionCombatPolicy>  faction_combat_policy,
-    std::shared_ptr<ICapturePolicy>        capture_policy,
-    std::shared_ptr<ILaserSniperPolicy>    laser_sniper_policy)
+ClientDomainSession::ClientDomainSession(EntityId                               local_player_id,
+                                         ClientSessionConfig                    config,
+                                         std::shared_ptr<ICommandDispatcher>    command_dispatcher,
+                                         std::shared_ptr<IDomainEventSink>      event_sink,
+                                         std::shared_ptr<IGravityPolicy>        gravity_policy,
+                                         std::shared_ptr<IAntiGravityPolicy>    anti_gravity_policy,
+                                         std::shared_ptr<ILocomotionModePolicy> locomotion_mode_policy,
+                                         std::shared_ptr<IThrusterPolicy>       thruster_policy,
+                                         std::shared_ptr<IMovementPredictor>    movement_predictor,
+                                         std::shared_ptr<IFactionCombatPolicy>  faction_combat_policy,
+                                         std::shared_ptr<ICapturePolicy>        capture_policy,
+                                         std::shared_ptr<ILaserSniperPolicy>    laser_sniper_policy)
     : local_player_id_(local_player_id),
       config_(config),
       command_dispatcher_(std::move(command_dispatcher)),
       event_sink_(std::move(event_sink)),
-      anti_gravity_policy_(anti_gravity_policy ? std::move(anti_gravity_policy)
-                                               : std::make_shared<StandardAntiGravityPolicy>()),
-      gravity_policy_(gravity_policy ? std::move(gravity_policy)
-                                     : std::make_shared<StandardGravityPolicy>(anti_gravity_policy_)),
-      locomotion_mode_policy_(locomotion_mode_policy ? std::move(locomotion_mode_policy)
-                                                     : std::make_shared<StandardLocomotionModePolicy>()),
-      thruster_policy_(thruster_policy ? std::move(thruster_policy)
-                                       : std::make_shared<StandardThrusterPolicy>()),
-      movement_predictor_(movement_predictor ? std::move(movement_predictor)
-                                             : std::make_shared<NullMovementPredictor>()),
-      faction_combat_policy_(faction_combat_policy ? std::move(faction_combat_policy)
-                                                   : std::make_shared<StandardFactionCombatPolicy>()),
-      capture_policy_(capture_policy ? std::move(capture_policy)
-                                     : std::make_shared<StandardCapturePolicy>()),
-      laser_sniper_policy_(laser_sniper_policy ? std::move(laser_sniper_policy)
-                                               : std::make_shared<StandardLaserSniperPolicy>()),
+      anti_gravity_policy_(anti_gravity_policy ? std::move(anti_gravity_policy) : std::make_shared<StandardAntiGravityPolicy>()),
+      gravity_policy_(gravity_policy ? std::move(gravity_policy) : std::make_shared<StandardGravityPolicy>(anti_gravity_policy_)),
+      locomotion_mode_policy_(locomotion_mode_policy ? std::move(locomotion_mode_policy) : std::make_shared<StandardLocomotionModePolicy>()),
+      thruster_policy_(thruster_policy ? std::move(thruster_policy) : std::make_shared<StandardThrusterPolicy>()),
+      movement_predictor_(movement_predictor ? std::move(movement_predictor) : std::make_shared<NullMovementPredictor>()),
+      faction_combat_policy_(faction_combat_policy ? std::move(faction_combat_policy) : std::make_shared<StandardFactionCombatPolicy>()),
+      capture_policy_(capture_policy ? std::move(capture_policy) : std::make_shared<StandardCapturePolicy>()),
+      laser_sniper_policy_(laser_sniper_policy ? std::move(laser_sniper_policy) : std::make_shared<StandardLaserSniperPolicy>()),
       snapshot_buffer_(config_.snapshot_buffer_capacity) {}
 
-auto ClientDomainSession::SetLocalPlayerId(EntityId local_player_id) -> void {
-  local_player_id_ = local_player_id;
-}
+auto ClientDomainSession::SetLocalPlayerId(EntityId local_player_id) -> void { local_player_id_ = local_player_id; }
 
-auto ClientDomainSession::GetLocalPlayerId() const -> EntityId {
-  return local_player_id_;
-}
+auto ClientDomainSession::GetLocalPlayerId() const -> EntityId { return local_player_id_; }
 
 auto ClientDomainSession::ApplyMatchConfig(const MatchConfig& match_config) -> void {
   config_.match_config               = match_config;
@@ -66,15 +53,12 @@ auto ClientDomainSession::ApplyMatchConfig(const MatchConfig& match_config) -> v
   config_.pending_command_timeout_ms = match_config.pending_command_timeout_ms;
   config_.snapshot_buffer_capacity   = static_cast<std::size_t>(match_config.snapshot_buffer_capacity);
 
-  config_.anti_gravity_rules.allow_thruster_escape_in_anti_gravity =
-      match_config.allow_thruster_escape_in_anti_gravity;
-  config_.anti_gravity_rules.affects_owner   = match_config.grenade_affects_owner;
-  config_.anti_gravity_rules.affects_allies  = match_config.grenade_affects_allies;
-  config_.anti_gravity_rules.affects_enemies = match_config.grenade_affects_enemies;
-  config_.anti_gravity_rules.flush_cover_immediately_in_field =
-      match_config.flush_cover_immediately_in_field;
-  config_.anti_gravity_rules.flush_lift_height_threshold_cm =
-      match_config.flush_lift_height_threshold_cm;
+  config_.anti_gravity_rules.allow_thruster_escape_in_anti_gravity = match_config.allow_thruster_escape_in_anti_gravity;
+  config_.anti_gravity_rules.affects_owner                         = match_config.grenade_affects_owner;
+  config_.anti_gravity_rules.affects_allies                        = match_config.grenade_affects_allies;
+  config_.anti_gravity_rules.affects_enemies                       = match_config.grenade_affects_enemies;
+  config_.anti_gravity_rules.flush_cover_immediately_in_field      = match_config.flush_cover_immediately_in_field;
+  config_.anti_gravity_rules.flush_lift_height_threshold_cm        = match_config.flush_lift_height_threshold_cm;
 
   config_.thruster_config.low_fuel_ratio_permille = match_config.thruster_low_fuel_ratio_permille;
   config_.thruster_config.translate_units_per_sec = match_config.thruster_translate_units_per_sec;
@@ -86,41 +70,27 @@ auto ClientDomainSession::ApplyMatchConfig(const MatchConfig& match_config) -> v
   snapshot_buffer_.SetCapacity(config_.snapshot_buffer_capacity);
 }
 
-auto ClientDomainSession::GetSessionConfig() const -> const ClientSessionConfig& {
-  return config_;
-}
+auto ClientDomainSession::GetSessionConfig() const -> const ClientSessionConfig& { return config_; }
 
 auto ClientDomainSession::SetConnectionState(SessionConnectionState state) -> void {
-  if (state == SessionConnectionState::Disconnected ||
-      state == SessionConnectionState::Reconnecting) {
+  if (state == SessionConnectionState::Disconnected || state == SessionConnectionState::Reconnecting) {
     ResetTransientState();
   }
   connection_state_ = state;
 }
 
-auto ClientDomainSession::GetConnectionState() const -> SessionConnectionState {
-  return connection_state_;
-}
+auto ClientDomainSession::GetConnectionState() const -> SessionConnectionState { return connection_state_; }
 
-auto ClientDomainSession::SetLocalLookAngles(const LookAngles& look_angles) -> void {
-  local_look_angles_ = look_angles;
-}
+auto ClientDomainSession::SetLocalLookAngles(const LookAngles& look_angles) -> void { local_look_angles_ = look_angles; }
 
-auto ClientDomainSession::GetLocalLookAngles() const -> LookAngles {
-  return local_look_angles_;
-}
+auto ClientDomainSession::GetLocalLookAngles() const -> LookAngles { return local_look_angles_; }
 
-auto ClientDomainSession::SetLocalOrientation(const Quat& orientation) -> void {
-  local_orientation_ = Normalized(orientation);
-}
+auto ClientDomainSession::SetLocalOrientation(const Quat& orientation) -> void { local_orientation_ = Normalized(orientation); }
 
-auto ClientDomainSession::GetLocalOrientation() const -> Quat {
-  return local_orientation_;
-}
+auto ClientDomainSession::GetLocalOrientation() const -> Quat { return local_orientation_; }
 
-auto ClientDomainSession::SubmitPlayerInput(
-    const RawPlayerInput& raw_input,
-    Milliseconds          client_time_ms) -> CommandSubmissionResult {
+auto ClientDomainSession::SubmitPlayerInput(const RawPlayerInput& raw_input,
+                                            Milliseconds          client_time_ms) -> CommandSubmissionResult {
   CommandSubmissionResult result{};
   if (!latest_snapshot_.has_value()) {
     result.status = CommandDispatchStatus::NoAuthoritativeSnapshot;
@@ -138,12 +108,9 @@ auto ClientDomainSession::SubmitPlayerInput(
     return result;
   }
 
-  const EffectiveGravity effective_gravity =
-      ResolveEffectiveGravityForPlayer(*latest_snapshot_, *local_player, local_player->pose.position_cm);
-  const ControlMode control_mode =
-      local_player->authoritative_control_mode.has_value()
-          ? local_player->authoritative_control_mode.value()
-          : locomotion_mode_policy_->ResolveControlMode(effective_gravity, local_player->ground_contact);
+  const EffectiveGravity effective_gravity = ResolveEffectiveGravityForPlayer(*latest_snapshot_, *local_player, local_player->pose.position_cm);
+  const ControlMode      control_mode      = local_player->authoritative_control_mode.has_value() ? local_player->authoritative_control_mode.value()
+                                                                                                  : locomotion_mode_policy_->ResolveControlMode(effective_gravity, local_player->ground_contact);
 
   const InputSequence sequence = next_input_sequence_;
   PlayerCommand       cmd{};
@@ -185,24 +152,13 @@ auto ClientDomainSession::SubmitPlayerInput(
   } else if (local_player->lifecycle == CombatantLifecycle::Captured) {
     cmd.movement.capability = LocomotionCapability::CapturedImmobilized;
   } else {
-    cmd.movement = locomotion_mode_policy_->SanitizeMovementInput(
-        control_mode,
-        raw_input,
-        local_player->thruster,
-        *thruster_policy_,
-        config_.anti_gravity_rules);
+    cmd.movement       = locomotion_mode_policy_->SanitizeMovementInput(control_mode, raw_input, local_player->thruster, *thruster_policy_, config_.anti_gravity_rules);
     cmd.fire_requested = raw_input.fire_pressed;
 
     if (raw_input.reload_thruster_pressed) {
-      const ThrusterReloadCheck reload_check = thruster_policy_->CanReloadCartridge(
-          local_player->thruster,
-          pending_tracker_.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
+      const ThrusterReloadCheck reload_check = thruster_policy_->CanReloadCartridge(local_player->thruster, pending_tracker_.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
       if (reload_check == ThrusterReloadCheck::Allowed) {
-        started_reload = pending_tracker_.TryBeginAction(
-            DiscreteActionKind::ReloadThrusterCartridge,
-            sequence,
-            client_time_ms,
-            config_.pending_command_timeout_ms);
+        started_reload                = pending_tracker_.TryBeginAction(DiscreteActionKind::ReloadThrusterCartridge, sequence, client_time_ms, config_.pending_command_timeout_ms);
         cmd.reload_thruster_requested = started_reload;
       } else {
         result.blocked_reload_reason = reload_check;
@@ -213,11 +169,7 @@ auto ClientDomainSession::SubmitPlayerInput(
       WeaponUseCheck bio_check = WeaponUseCheck::Allowed;
       for (const BiometricWeaponState& weapon : local_player->biometric_weapons) {
         if (weapon.category == WeaponCategory::AntiGravityGrenade) {
-          bio_check = faction_combat_policy_->CanEquipOrUseWeapon(
-              local_player->faction,
-              local_player->entity_id,
-              local_player->lifecycle,
-              weapon);
+          bio_check = faction_combat_policy_->CanEquipOrUseWeapon(local_player->faction, local_player->entity_id, local_player->lifecycle, weapon);
           break;
         }
       }
@@ -225,15 +177,9 @@ auto ClientDomainSession::SubmitPlayerInput(
       if (bio_check != WeaponUseCheck::Allowed) {
         result.blocked_weapon_use_reason = bio_check;
       } else {
-        const GrenadeThrowCheck grenade_check = anti_gravity_policy_->CanThrowGrenade(
-            local_player->grenade_inventory,
-            pending_tracker_.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
+        const GrenadeThrowCheck grenade_check = anti_gravity_policy_->CanThrowGrenade(local_player->grenade_inventory, pending_tracker_.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
         if (grenade_check == GrenadeThrowCheck::Allowed) {
-          started_grenade = pending_tracker_.TryBeginAction(
-              DiscreteActionKind::ThrowAntiGravityGrenade,
-              sequence,
-              client_time_ms,
-              config_.pending_command_timeout_ms);
+          started_grenade                          = pending_tracker_.TryBeginAction(DiscreteActionKind::ThrowAntiGravityGrenade, sequence, client_time_ms, config_.pending_command_timeout_ms);
           cmd.throw_anti_gravity_grenade_requested = started_grenade;
         } else {
           result.blocked_grenade_reason = grenade_check;
@@ -245,11 +191,7 @@ auto ClientDomainSession::SubmitPlayerInput(
       if (pending_tracker_.IsPending(DiscreteActionKind::ReloadWeapon)) {
         result.blocked_weapon_reload_reason = CommandRejectionReason::DuplicateSequence;
       } else {
-        started_weapon_reload = pending_tracker_.TryBeginAction(
-            DiscreteActionKind::ReloadWeapon,
-            sequence,
-            client_time_ms,
-            config_.pending_command_timeout_ms);
+        started_weapon_reload       = pending_tracker_.TryBeginAction(DiscreteActionKind::ReloadWeapon, sequence, client_time_ms, config_.pending_command_timeout_ms);
         cmd.reload_weapon_requested = started_weapon_reload;
       }
     }
@@ -259,20 +201,11 @@ auto ClientDomainSession::SubmitPlayerInput(
       if (target == nullptr) {
         result.blocked_capture_reason = CaptureActionCheck::TargetNotCapturable;
       } else {
-        const std::int32_t dist_cm = static_cast<std::int32_t>(
-            Length(local_player->pose.position_cm - target->pose.position_cm));
-        const CaptureActionCheck capture_check = capture_policy_->CanBeginBiometricCapture(
-            *local_player,
-            *target,
-            dist_cm,
-            pending_tracker_.IsPending(DiscreteActionKind::BeginBiometricCapture),
-            config_.capture_rules);
+        const std::int32_t       dist_cm = static_cast<std::int32_t>(Length(local_player->pose.position_cm - target->pose.position_cm));
+        const CaptureActionCheck capture_check =
+            capture_policy_->CanBeginBiometricCapture(*local_player, *target, dist_cm, pending_tracker_.IsPending(DiscreteActionKind::BeginBiometricCapture), config_.capture_rules);
         if (capture_check == CaptureActionCheck::Allowed) {
-          started_capture = pending_tracker_.TryBeginAction(
-              DiscreteActionKind::BeginBiometricCapture,
-              sequence,
-              client_time_ms,
-              config_.pending_command_timeout_ms);
+          started_capture                       = pending_tracker_.TryBeginAction(DiscreteActionKind::BeginBiometricCapture, sequence, client_time_ms, config_.pending_command_timeout_ms);
           cmd.begin_biometric_capture_requested = started_capture;
         } else {
           result.blocked_capture_reason = capture_check;
@@ -285,20 +218,11 @@ auto ClientDomainSession::SubmitPlayerInput(
       if (target == nullptr) {
         result.blocked_rescue_reason = RescueActionCheck::TargetNotRescuable;
       } else {
-        const std::int32_t dist_cm = static_cast<std::int32_t>(
-            Length(local_player->pose.position_cm - target->pose.position_cm));
-        const RescueActionCheck rescue_check = capture_policy_->CanBeginAllyRescue(
-            *local_player,
-            *target,
-            dist_cm,
-            pending_tracker_.IsPending(DiscreteActionKind::BeginAllyRescue),
-            config_.capture_rules);
+        const std::int32_t      dist_cm = static_cast<std::int32_t>(Length(local_player->pose.position_cm - target->pose.position_cm));
+        const RescueActionCheck rescue_check =
+            capture_policy_->CanBeginAllyRescue(*local_player, *target, dist_cm, pending_tracker_.IsPending(DiscreteActionKind::BeginAllyRescue), config_.capture_rules);
         if (rescue_check == RescueActionCheck::Allowed) {
-          started_rescue = pending_tracker_.TryBeginAction(
-              DiscreteActionKind::BeginAllyRescue,
-              sequence,
-              client_time_ms,
-              config_.pending_command_timeout_ms);
+          started_rescue                  = pending_tracker_.TryBeginAction(DiscreteActionKind::BeginAllyRescue, sequence, client_time_ms, config_.pending_command_timeout_ms);
           cmd.begin_ally_rescue_requested = started_rescue;
         } else {
           result.blocked_rescue_reason = rescue_check;
@@ -307,10 +231,7 @@ auto ClientDomainSession::SubmitPlayerInput(
     }
 
     if (raw_input.laser_charge_held) {
-      const LaserChargeCheck laser_check = laser_sniper_policy_->CanChargeLaser(
-          *local_player,
-          config_.laser_sniper_rules,
-          *faction_combat_policy_);
+      const LaserChargeCheck laser_check = laser_sniper_policy_->CanChargeLaser(*local_player, config_.laser_sniper_rules, *faction_combat_policy_);
       if (laser_check == LaserChargeCheck::Allowed) {
         cmd.laser_charge_held = true;
       } else {
@@ -319,24 +240,16 @@ auto ClientDomainSession::SubmitPlayerInput(
     }
 
     if (raw_input.toggle_optical_shroud_pressed) {
-      const ShroudToggleCheck shroud_check = laser_sniper_policy_->CanToggleShroud(
-          *local_player,
-          pending_tracker_.IsPending(DiscreteActionKind::ToggleOpticalShroud));
+      const ShroudToggleCheck shroud_check = laser_sniper_policy_->CanToggleShroud(*local_player, pending_tracker_.IsPending(DiscreteActionKind::ToggleOpticalShroud));
       if (shroud_check == ShroudToggleCheck::Allowed) {
-        started_shroud_toggle = pending_tracker_.TryBeginAction(
-            DiscreteActionKind::ToggleOpticalShroud,
-            sequence,
-            client_time_ms,
-            config_.pending_command_timeout_ms);
+        started_shroud_toggle               = pending_tracker_.TryBeginAction(DiscreteActionKind::ToggleOpticalShroud, sequence, client_time_ms, config_.pending_command_timeout_ms);
         cmd.toggle_optical_shroud_requested = started_shroud_toggle;
       } else {
         result.blocked_shroud_reason = shroud_check;
       }
     }
 
-    cmd.toggle_thermal_goggles_requested =
-        raw_input.toggle_thermal_goggles_pressed &&
-        (local_player->suit_laser.thermal_goggles != ThermalGoggleState::Unavailable);
+    cmd.toggle_thermal_goggles_requested = raw_input.toggle_thermal_goggles_pressed && (local_player->suit_laser.thermal_goggles != ThermalGoggleState::Unavailable);
   }
 
   auto rollback_pending = [&]() {
@@ -378,8 +291,7 @@ auto ClientDomainSession::SubmitPlayerInput(
   return result;
 }
 
-auto ClientDomainSession::IngestServerSnapshot(
-    const WorldSnapshot& snapshot) -> SnapshotIngestResult {
+auto ClientDomainSession::IngestServerSnapshot(const WorldSnapshot& snapshot) -> SnapshotIngestResult {
   const SnapshotIngestResult ingest_result = snapshot_buffer_.Push(snapshot);
   if (ingest_result == SnapshotIngestResult::IgnoredStale) {
     return SnapshotIngestResult::IgnoredStale;
@@ -398,9 +310,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     evt.input_sequence   = ack.acknowledged_sequence;
     evt.action_kind      = ack.action_kind;
     evt.rejection_reason = ack.rejection_reason;
-    evt.kind             = (ack.rejection_reason == CommandRejectionReason::None)
-                               ? DomainEventKind::CommandAcknowledged
-                               : DomainEventKind::CommandRejected;
+    evt.kind             = (ack.rejection_reason == CommandRejectionReason::None) ? DomainEventKind::CommandAcknowledged : DomainEventKind::CommandRejected;
     EmitEvent(evt);
     acks_emitted.emplace_back(ack.acknowledged_sequence, ack.action_kind);
   }
@@ -425,8 +335,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     EmitEvent(forwarded);
   }
 
-  if (last_global_gravity_mode_.has_value() &&
-      last_global_gravity_mode_.value() != snapshot.global_gravity.mode) {
+  if (last_global_gravity_mode_.has_value() && last_global_gravity_mode_.value() != snapshot.global_gravity.mode) {
     DomainEvent evt{};
     evt.kind                  = DomainEventKind::GravityModeChanged;
     evt.server_tick           = snapshot.server_tick;
@@ -441,9 +350,7 @@ auto ClientDomainSession::IngestServerSnapshot(
   last_global_gravity_mode_ = snapshot.global_gravity.mode;
 
   for (const AntiGravityVolumeState& volume : snapshot.anti_gravity_volumes) {
-    const bool existed_before =
-        latest_snapshot_.has_value() &&
-        FindVolumeState(latest_snapshot_->anti_gravity_volumes, volume.volume_id) != nullptr;
+    const bool existed_before = latest_snapshot_.has_value() && FindVolumeState(latest_snapshot_->anti_gravity_volumes, volume.volume_id) != nullptr;
     if (!existed_before) {
       DomainEvent evt{};
       evt.kind        = DomainEventKind::AntiGravityVolumeSpawned;
@@ -458,8 +365,7 @@ auto ClientDomainSession::IngestServerSnapshot(
 
   if (latest_snapshot_.has_value()) {
     for (const AntiGravityVolumeState& prev_volume : latest_snapshot_->anti_gravity_volumes) {
-      const bool still_exists =
-          FindVolumeState(snapshot.anti_gravity_volumes, prev_volume.volume_id) != nullptr;
+      const bool still_exists = FindVolumeState(snapshot.anti_gravity_volumes, prev_volume.volume_id) != nullptr;
       if (!still_exists) {
         DomainEvent evt{};
         evt.kind        = DomainEventKind::AntiGravityVolumeExpired;
@@ -474,15 +380,11 @@ auto ClientDomainSession::IngestServerSnapshot(
 
   const PlayerSnapshot* local_player = FindPlayerSnapshot(snapshot, local_player_id_);
   if (local_player != nullptr) {
-    const EffectiveGravity effective_gravity =
-        ResolveEffectiveGravityForPlayer(snapshot, *local_player, local_player->pose.position_cm);
-    const ControlMode current_control_mode =
-        local_player->authoritative_control_mode.has_value()
-            ? local_player->authoritative_control_mode.value()
-            : locomotion_mode_policy_->ResolveControlMode(effective_gravity, local_player->ground_contact);
+    const EffectiveGravity effective_gravity    = ResolveEffectiveGravityForPlayer(snapshot, *local_player, local_player->pose.position_cm);
+    const ControlMode      current_control_mode = local_player->authoritative_control_mode.has_value() ? local_player->authoritative_control_mode.value()
+                                                                                                       : locomotion_mode_policy_->ResolveControlMode(effective_gravity, local_player->ground_contact);
 
-    if (last_local_control_mode_.has_value() &&
-        last_local_control_mode_.value() != current_control_mode) {
+    if (last_local_control_mode_.has_value() && last_local_control_mode_.value() != current_control_mode) {
       DomainEvent evt{};
       evt.kind                  = DomainEventKind::ControlModeChanged;
       evt.server_tick           = snapshot.server_tick;
@@ -497,8 +399,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     }
     last_local_control_mode_ = current_control_mode;
 
-    if (last_local_thruster_status_.has_value() &&
-        last_local_thruster_status_.value() != local_player->thruster.status) {
+    if (last_local_thruster_status_.has_value() && last_local_thruster_status_.value() != local_player->thruster.status) {
       DomainEvent evt{};
       evt.kind                     = DomainEventKind::ThrusterStatusChanged;
       evt.server_tick              = snapshot.server_tick;
@@ -509,8 +410,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     }
     last_local_thruster_status_ = local_player->thruster.status;
 
-    if (last_local_laser_tier_.has_value() &&
-        last_local_laser_tier_.value() != local_player->suit_laser.charge_tier) {
+    if (last_local_laser_tier_.has_value() && last_local_laser_tier_.value() != local_player->suit_laser.charge_tier) {
       DomainEvent evt{};
       evt.kind              = DomainEventKind::LaserChargeTierChanged;
       evt.server_tick       = snapshot.server_tick;
@@ -520,8 +420,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     }
     last_local_laser_tier_ = local_player->suit_laser.charge_tier;
 
-    if (last_local_shroud_state_.has_value() &&
-        last_local_shroud_state_.value() != local_player->suit_laser.shroud_state) {
+    if (last_local_shroud_state_.has_value() && last_local_shroud_state_.value() != local_player->suit_laser.shroud_state) {
       DomainEvent evt{};
       evt.kind                 = DomainEventKind::OpticalShroudChanged;
       evt.server_tick          = snapshot.server_tick;
@@ -551,15 +450,11 @@ auto ClientDomainSession::IngestServerSnapshot(
         player.elevation_above_cover_cm,
         snapshot.cover_evaluation_mode,
     };
-    const CoverState evaluated_cover = anti_gravity_policy_->EvaluateCoverState(
-        target,
-        snapshot.anti_gravity_volumes,
-        config_.anti_gravity_rules);
+    const CoverState evaluated_cover = anti_gravity_policy_->EvaluateCoverState(target, snapshot.anti_gravity_volumes, config_.anti_gravity_rules);
     next_cover_states.emplace_back(player.entity_id, evaluated_cover);
 
     const std::optional<CoverState> previous_cover = FindPreviousCoverState(player.entity_id);
-    if (evaluated_cover == CoverState::FlushedByAntiGravity &&
-        (!previous_cover.has_value() || previous_cover.value() != CoverState::FlushedByAntiGravity)) {
+    if (evaluated_cover == CoverState::FlushedByAntiGravity && (!previous_cover.has_value() || previous_cover.value() != CoverState::FlushedByAntiGravity)) {
       DomainEvent evt{};
       evt.kind        = DomainEventKind::EntityCoverFlushed;
       evt.server_tick = snapshot.server_tick;
@@ -582,9 +477,7 @@ auto ClientDomainSession::IngestServerSnapshot(
         evt.kind                = DomainEventKind::CombatantCaptured;
         evt.secondary_entity_id = player.capture_status.captor_hacker_id;
         EmitEvent(evt);
-      } else if (player.lifecycle == CombatantLifecycle::Alive &&
-                 (prev_lifecycle.value() == CombatantLifecycle::DownedDbno ||
-                  prev_lifecycle.value() == CombatantLifecycle::Captured)) {
+      } else if (player.lifecycle == CombatantLifecycle::Alive && (prev_lifecycle.value() == CombatantLifecycle::DownedDbno || prev_lifecycle.value() == CombatantLifecycle::Captured)) {
         evt.kind                = DomainEventKind::AllyRescued;
         evt.secondary_entity_id = player.capture_status.rescuer_ally_id;
         EmitEvent(evt);
@@ -592,8 +485,7 @@ auto ClientDomainSession::IngestServerSnapshot(
     }
 
     for (const BiometricWeaponState& weapon : player.biometric_weapons) {
-      const std::optional<BiometricLockPhase> prev_lock =
-          FindPreviousWeaponLock(player.entity_id, weapon.weapon_id);
+      const std::optional<BiometricLockPhase> prev_lock = FindPreviousWeaponLock(player.entity_id, weapon.weapon_id);
       next_weapon_locks.emplace_back(std::make_pair(player.entity_id, weapon.weapon_id), weapon.lock_phase);
       if (prev_lock.has_value() && prev_lock.value() != weapon.lock_phase) {
         DomainEvent evt{};
@@ -613,21 +505,13 @@ auto ClientDomainSession::IngestServerSnapshot(
     }
 
     ThermalDetectionBand band = ThermalDetectionBand::Undetected;
-    if (local_player != nullptr && player.entity_id != local_player_id_ &&
-        player.faction != local_player->faction) {
-      const ThermalSignatureLevel sig =
-          laser_sniper_policy_->EvaluateThermalSignature(player.suit_laser, config_.laser_sniper_rules);
-      const std::int32_t dist_cm = static_cast<std::int32_t>(
-          Length(local_player->pose.position_cm - player.pose.position_cm));
-      band = laser_sniper_policy_->EvaluateThermalDetectionForObserver(
-          local_player->suit_laser.thermal_goggles,
-          sig,
-          dist_cm,
-          config_.laser_sniper_rules);
+    if (local_player != nullptr && player.entity_id != local_player_id_ && player.faction != local_player->faction) {
+      const ThermalSignatureLevel sig     = laser_sniper_policy_->EvaluateThermalSignature(player.suit_laser, config_.laser_sniper_rules);
+      const std::int32_t          dist_cm = static_cast<std::int32_t>(Length(local_player->pose.position_cm - player.pose.position_cm));
+      band                                = laser_sniper_policy_->EvaluateThermalDetectionForObserver(local_player->suit_laser.thermal_goggles, sig, dist_cm, config_.laser_sniper_rules);
       const std::optional<ThermalDetectionBand> prev_band = FindPreviousThermalBand(player.entity_id);
       const bool                                newly_detected =
-          (band == ThermalDetectionBand::ClearSilhouette || band == ThermalDetectionBand::BrightBeacon) &&
-          (!prev_band.has_value() || prev_band.value() == ThermalDetectionBand::Undetected);
+          (band == ThermalDetectionBand::ClearSilhouette || band == ThermalDetectionBand::BrightBeacon) && (!prev_band.has_value() || prev_band.value() == ThermalDetectionBand::Undetected);
       if (newly_detected) {
         DomainEvent evt{};
         evt.kind                   = DomainEventKind::ThermalSpikeDetected;
@@ -661,9 +545,8 @@ auto ClientDomainSession::IngestServerSnapshot(
   return SnapshotIngestResult::Accepted;
 }
 
-auto ClientDomainSession::TickClient(
-    Milliseconds delta_ms,
-    Milliseconds client_time_ms) -> void {
+auto ClientDomainSession::TickClient(Milliseconds delta_ms,
+                                     Milliseconds client_time_ms) -> void {
   if (delta_ms > 0 && render_clock_ms_.has_value()) {
     render_clock_ms_ = render_clock_ms_.value() + delta_ms;
   }
@@ -688,8 +571,7 @@ auto ClientDomainSession::BuildRenderView() const -> std::optional<WorldRenderVi
   return BuildRenderViewAt(render_clock_ms_.value());
 }
 
-auto ClientDomainSession::BuildRenderViewAt(
-    Milliseconds render_time_ms) const -> std::optional<WorldRenderView> {
+auto ClientDomainSession::BuildRenderViewAt(Milliseconds render_time_ms) const -> std::optional<WorldRenderView> {
   const std::optional<SampledSnapshotPair> sampled = snapshot_buffer_.Sample(render_time_ms);
   if (!sampled.has_value()) {
     return std::nullopt;
@@ -714,10 +596,9 @@ auto ClientDomainSession::BuildRenderViewAt(
   view.in_flight_grenades          = InterpolateInFlightGrenades(from, to, alpha);
   view.anti_gravity_volumes        = InterpolateVolumes(from, to, alpha);
 
-  const PlayerSnapshot*    local_ref = FindPlayerSnapshot(discrete_ref, local_player_id_);
-  const ThermalGoggleState local_goggles =
-      (local_ref != nullptr) ? local_ref->suit_laser.thermal_goggles : ThermalGoggleState::Unavailable;
-  const Vec3 local_pos = (local_ref != nullptr) ? local_ref->pose.position_cm : Vec3{};
+  const PlayerSnapshot*    local_ref     = FindPlayerSnapshot(discrete_ref, local_player_id_);
+  const ThermalGoggleState local_goggles = (local_ref != nullptr) ? local_ref->suit_laser.thermal_goggles : ThermalGoggleState::Unavailable;
+  const Vec3               local_pos     = (local_ref != nullptr) ? local_ref->pose.position_cm : Vec3{};
 
   view.players.reserve(discrete_ref.players.size());
   for (const PlayerSnapshot& ref_player : discrete_ref.players) {
@@ -727,20 +608,14 @@ auto ClientDomainSession::BuildRenderViewAt(
     EntityPose    interpolated_pose = ref_player.pose;
     ThrusterState thruster          = ref_player.thruster;
     if (from_player != nullptr && to_player != nullptr) {
-      interpolated_pose             = InterpolatePose(*from_player, *to_player, alpha);
-      const float interpolated_fuel = Lerp(
-          static_cast<float>(from_player->thruster.continuous_fuel_units),
-          static_cast<float>(to_player->thruster.continuous_fuel_units),
-          alpha);
+      interpolated_pose              = InterpolatePose(*from_player, *to_player, alpha);
+      const float interpolated_fuel  = Lerp(static_cast<float>(from_player->thruster.continuous_fuel_units), static_cast<float>(to_player->thruster.continuous_fuel_units), alpha);
       thruster.continuous_fuel_units = static_cast<std::int32_t>(interpolated_fuel);
     }
 
-    const EffectiveGravity effective_gravity =
-        ResolveEffectiveGravityForPlayer(discrete_ref, ref_player, interpolated_pose.position_cm);
-    const ControlMode control_mode =
-        ref_player.authoritative_control_mode.has_value()
-            ? ref_player.authoritative_control_mode.value()
-            : locomotion_mode_policy_->ResolveControlMode(effective_gravity, ref_player.ground_contact);
+    const EffectiveGravity effective_gravity = ResolveEffectiveGravityForPlayer(discrete_ref, ref_player, interpolated_pose.position_cm);
+    const ControlMode      control_mode =
+        ref_player.authoritative_control_mode.has_value() ? ref_player.authoritative_control_mode.value() : locomotion_mode_policy_->ResolveControlMode(effective_gravity, ref_player.ground_contact);
 
     const AntiGravityTargetContext cover_target{
         ref_player.entity_id,
@@ -751,10 +626,7 @@ auto ClientDomainSession::BuildRenderViewAt(
         ref_player.elevation_above_cover_cm,
         discrete_ref.cover_evaluation_mode,
     };
-    const CoverState cover_state = anti_gravity_policy_->EvaluateCoverState(
-        cover_target,
-        view.anti_gravity_volumes,
-        config_.anti_gravity_rules);
+    const CoverState cover_state = anti_gravity_policy_->EvaluateCoverState(cover_target, view.anti_gravity_volumes, config_.anti_gravity_rules);
 
     EntityPose final_pose = interpolated_pose;
     if (ref_player.entity_id == local_player_id_) {
@@ -769,18 +641,12 @@ auto ClientDomainSession::BuildRenderViewAt(
       final_pose = movement_predictor_->PredictLocalPose(pred_input);
     }
 
-    const SuitGlowLevel         glow = laser_sniper_policy_->EvaluateSuitGlow(ref_player.suit_laser);
-    const ThermalSignatureLevel thermal_sig =
-        laser_sniper_policy_->EvaluateThermalSignature(ref_player.suit_laser, config_.laser_sniper_rules);
-    ThermalDetectionBand thermal_band = ThermalDetectionBand::Undetected;
-    if (local_ref != nullptr && ref_player.entity_id != local_player_id_ &&
-        ref_player.faction != local_ref->faction) {
+    const SuitGlowLevel         glow         = laser_sniper_policy_->EvaluateSuitGlow(ref_player.suit_laser);
+    const ThermalSignatureLevel thermal_sig  = laser_sniper_policy_->EvaluateThermalSignature(ref_player.suit_laser, config_.laser_sniper_rules);
+    ThermalDetectionBand        thermal_band = ThermalDetectionBand::Undetected;
+    if (local_ref != nullptr && ref_player.entity_id != local_player_id_ && ref_player.faction != local_ref->faction) {
       const std::int32_t dist_cm = static_cast<std::int32_t>(Length(local_pos - final_pose.position_cm));
-      thermal_band               = laser_sniper_policy_->EvaluateThermalDetectionForObserver(
-          local_goggles,
-          thermal_sig,
-          dist_cm,
-          config_.laser_sniper_rules);
+      thermal_band               = laser_sniper_policy_->EvaluateThermalDetectionForObserver(local_goggles, thermal_sig, dist_cm, config_.laser_sniper_rules);
     }
 
     PlayerRenderView player_view{};
@@ -847,9 +713,8 @@ auto ClientDomainSession::ResetTransientState() -> void {
   last_thermal_bands_.clear();
 }
 
-auto ClientDomainSession::FindPlayerSnapshot(
-    const WorldSnapshot& snapshot,
-    EntityId             entity_id) const -> const PlayerSnapshot* {
+auto ClientDomainSession::FindPlayerSnapshot(const WorldSnapshot& snapshot,
+                                             EntityId             entity_id) const -> const PlayerSnapshot* {
   for (const PlayerSnapshot& player : snapshot.players) {
     if (player.entity_id == entity_id) {
       return &player;
@@ -858,9 +723,8 @@ auto ClientDomainSession::FindPlayerSnapshot(
   return nullptr;
 }
 
-auto ClientDomainSession::FindVolumeState(
-    const std::vector<AntiGravityVolumeState>& volumes,
-    VolumeId                                   volume_id) const -> const AntiGravityVolumeState* {
+auto ClientDomainSession::FindVolumeState(const std::vector<AntiGravityVolumeState>& volumes,
+                                          VolumeId                                   volume_id) const -> const AntiGravityVolumeState* {
   for (const AntiGravityVolumeState& volume : volumes) {
     if (volume.volume_id == volume_id) {
       return &volume;
@@ -869,9 +733,8 @@ auto ClientDomainSession::FindVolumeState(
   return nullptr;
 }
 
-auto ClientDomainSession::FindInFlightGrenade(
-    const std::vector<InFlightGrenadeState>& grenades,
-    GrenadeId                                grenade_id) const -> const InFlightGrenadeState* {
+auto ClientDomainSession::FindInFlightGrenade(const std::vector<InFlightGrenadeState>& grenades,
+                                              GrenadeId                                grenade_id) const -> const InFlightGrenadeState* {
   for (const InFlightGrenadeState& grenade : grenades) {
     if (grenade.grenade_id == grenade_id) {
       return &grenade;
@@ -880,8 +743,7 @@ auto ClientDomainSession::FindInFlightGrenade(
   return nullptr;
 }
 
-auto ClientDomainSession::FindPreviousCoverState(
-    EntityId entity_id) const -> std::optional<CoverState> {
+auto ClientDomainSession::FindPreviousCoverState(EntityId entity_id) const -> std::optional<CoverState> {
   for (const auto& entry : last_cover_states_) {
     if (entry.first == entity_id) {
       return entry.second;
@@ -890,8 +752,7 @@ auto ClientDomainSession::FindPreviousCoverState(
   return std::nullopt;
 }
 
-auto ClientDomainSession::FindPreviousLifecycle(
-    EntityId entity_id) const -> std::optional<CombatantLifecycle> {
+auto ClientDomainSession::FindPreviousLifecycle(EntityId entity_id) const -> std::optional<CombatantLifecycle> {
   for (const auto& entry : last_lifecycles_) {
     if (entry.first == entity_id) {
       return entry.second;
@@ -900,9 +761,8 @@ auto ClientDomainSession::FindPreviousLifecycle(
   return std::nullopt;
 }
 
-auto ClientDomainSession::FindPreviousWeaponLock(
-    EntityId owner_id,
-    WeaponId weapon_id) const -> std::optional<BiometricLockPhase> {
+auto ClientDomainSession::FindPreviousWeaponLock(EntityId owner_id,
+                                                 WeaponId weapon_id) const -> std::optional<BiometricLockPhase> {
   for (const auto& entry : last_weapon_locks_) {
     if (entry.first.first == owner_id && entry.first.second == weapon_id) {
       return entry.second;
@@ -911,8 +771,7 @@ auto ClientDomainSession::FindPreviousWeaponLock(
   return std::nullopt;
 }
 
-auto ClientDomainSession::FindPreviousThermalBand(
-    EntityId entity_id) const -> std::optional<ThermalDetectionBand> {
+auto ClientDomainSession::FindPreviousThermalBand(EntityId entity_id) const -> std::optional<ThermalDetectionBand> {
   for (const auto& entry : last_thermal_bands_) {
     if (entry.first == entity_id) {
       return entry.second;
@@ -921,10 +780,9 @@ auto ClientDomainSession::FindPreviousThermalBand(
   return std::nullopt;
 }
 
-auto ClientDomainSession::ResolveEffectiveGravityForPlayer(
-    const WorldSnapshot&  snapshot,
-    const PlayerSnapshot& player,
-    const Vec3&           position_cm) const -> EffectiveGravity {
+auto ClientDomainSession::ResolveEffectiveGravityForPlayer(const WorldSnapshot&  snapshot,
+                                                           const PlayerSnapshot& player,
+                                                           const Vec3&           position_cm) const -> EffectiveGravity {
   if (player.authoritative_gravity.has_value()) {
     return player.authoritative_gravity.value();
   }
@@ -935,17 +793,12 @@ auto ClientDomainSession::ResolveEffectiveGravityForPlayer(
       player.sector_id,
       position_cm,
   };
-  return gravity_policy_->ResolveEffectiveGravity(
-      snapshot.global_gravity,
-      snapshot.anti_gravity_volumes,
-      query,
-      config_.anti_gravity_rules);
+  return gravity_policy_->ResolveEffectiveGravity(snapshot.global_gravity, snapshot.anti_gravity_volumes, query, config_.anti_gravity_rules);
 }
 
-auto ClientDomainSession::InterpolateVolumes(
-    const WorldSnapshot& from,
-    const WorldSnapshot& to,
-    float                alpha) const -> std::vector<AntiGravityVolumeState> {
+auto ClientDomainSession::InterpolateVolumes(const WorldSnapshot& from,
+                                             const WorldSnapshot& to,
+                                             float                alpha) const -> std::vector<AntiGravityVolumeState> {
   const WorldSnapshot&                discrete_ref = (alpha >= 1.0f) ? to : from;
   std::vector<AntiGravityVolumeState> result;
   result.reserve(discrete_ref.anti_gravity_volumes.size());
@@ -955,11 +808,8 @@ auto ClientDomainSession::InterpolateVolumes(
     const AntiGravityVolumeState* from_vol = FindVolumeState(from.anti_gravity_volumes, ref_vol.volume_id);
     const AntiGravityVolumeState* to_vol   = FindVolumeState(to.anti_gravity_volumes, ref_vol.volume_id);
     if (from_vol != nullptr && to_vol != nullptr) {
-      vol.center_cm   = Lerp(from_vol->center_cm, to_vol->center_cm, alpha);
-      const float dur = Lerp(
-          static_cast<float>(from_vol->remaining_duration_ms),
-          static_cast<float>(to_vol->remaining_duration_ms),
-          alpha);
+      vol.center_cm             = Lerp(from_vol->center_cm, to_vol->center_cm, alpha);
+      const float dur           = Lerp(static_cast<float>(from_vol->remaining_duration_ms), static_cast<float>(to_vol->remaining_duration_ms), alpha);
       vol.remaining_duration_ms = static_cast<Milliseconds>(dur);
     }
     result.push_back(vol);
@@ -968,10 +818,9 @@ auto ClientDomainSession::InterpolateVolumes(
   return result;
 }
 
-auto ClientDomainSession::InterpolateInFlightGrenades(
-    const WorldSnapshot& from,
-    const WorldSnapshot& to,
-    float                alpha) const -> std::vector<InFlightGrenadeState> {
+auto ClientDomainSession::InterpolateInFlightGrenades(const WorldSnapshot& from,
+                                                      const WorldSnapshot& to,
+                                                      float                alpha) const -> std::vector<InFlightGrenadeState> {
   const WorldSnapshot&              discrete_ref = (alpha >= 1.0f) ? to : from;
   std::vector<InFlightGrenadeState> result;
   result.reserve(discrete_ref.in_flight_grenades.size());
@@ -983,11 +832,8 @@ auto ClientDomainSession::InterpolateInFlightGrenades(
     if (from_g != nullptr && to_g != nullptr) {
       grenade.position_cm         = Lerp(from_g->position_cm, to_g->position_cm, alpha);
       grenade.velocity_cm_per_sec = Lerp(from_g->velocity_cm_per_sec, to_g->velocity_cm_per_sec, alpha);
-      const float fuse            = Lerp(
-          static_cast<float>(from_g->fuse_remaining_ms),
-          static_cast<float>(to_g->fuse_remaining_ms),
-          alpha);
-      grenade.fuse_remaining_ms = static_cast<Milliseconds>(fuse);
+      const float fuse            = Lerp(static_cast<float>(from_g->fuse_remaining_ms), static_cast<float>(to_g->fuse_remaining_ms), alpha);
+      grenade.fuse_remaining_ms   = static_cast<Milliseconds>(fuse);
     }
     result.push_back(grenade);
   }
@@ -995,10 +841,9 @@ auto ClientDomainSession::InterpolateInFlightGrenades(
   return result;
 }
 
-auto ClientDomainSession::InterpolatePose(
-    const PlayerSnapshot& from,
-    const PlayerSnapshot& to,
-    float                 alpha) const -> EntityPose {
+auto ClientDomainSession::InterpolatePose(const PlayerSnapshot& from,
+                                          const PlayerSnapshot& to,
+                                          float                 alpha) const -> EntityPose {
   return EntityPose{
       Lerp(from.pose.position_cm, to.pose.position_cm, alpha),
       Lerp(from.pose.velocity_cm_per_sec, to.pose.velocity_cm_per_sec, alpha),

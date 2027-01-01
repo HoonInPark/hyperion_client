@@ -11,7 +11,9 @@ inline constexpr float kSlerpLinearThreshold = 0.9995f;
 
 } // namespace
 
-auto Clamp(float val, float min_val, float max_val) -> float {
+auto Clamp(float val,
+           float min_val,
+           float max_val) -> float {
   if (val < min_val) {
     return min_val;
   }
@@ -21,23 +23,19 @@ auto Clamp(float val, float min_val, float max_val) -> float {
   return val;
 }
 
-auto Clamp01(float val) -> float {
-  return Clamp(val, 0.0f, 1.0f);
-}
+auto Clamp01(float val) -> float { return Clamp(val, 0.0f, 1.0f); }
 
-auto Dot(const Vec3& a, const Vec3& b) -> float {
+auto Dot(const Vec3& a,
+         const Vec3& b) -> float {
   return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
 }
 
-auto LengthSquared(const Vec3& v) -> float {
-  return Dot(v, v);
-}
+auto LengthSquared(const Vec3& v) -> float { return Dot(v, v); }
 
-auto Length(const Vec3& v) -> float {
-  return std::sqrt(LengthSquared(v));
-}
+auto Length(const Vec3& v) -> float { return std::sqrt(LengthSquared(v)); }
 
-auto DistanceSquared(const Vec3& a, const Vec3& b) -> float {
+auto DistanceSquared(const Vec3& a,
+                     const Vec3& b) -> float {
   return LengthSquared(a - b);
 }
 
@@ -50,7 +48,9 @@ auto Normalized(const Vec3& v) -> Vec3 {
   return v * inv_len;
 }
 
-auto Lerp(const Vec3& a, const Vec3& b, float alpha) -> Vec3 {
+auto Lerp(const Vec3& a,
+          const Vec3& b,
+          float       alpha) -> Vec3 {
   const float t = Clamp01(alpha);
   return Vec3{
       a.x + ((b.x - a.x) * t),
@@ -59,7 +59,9 @@ auto Lerp(const Vec3& a, const Vec3& b, float alpha) -> Vec3 {
   };
 }
 
-auto Lerp(float a, float b, float alpha) -> float {
+auto Lerp(float a,
+          float b,
+          float alpha) -> float {
   const float t = Clamp01(alpha);
   return a + ((b - a) * t);
 }
@@ -78,7 +80,9 @@ auto Normalized(const Quat& q) -> Quat {
   };
 }
 
-auto Slerp(const Quat& a, const Quat& b, float alpha) -> Quat {
+auto Slerp(const Quat& a,
+           const Quat& b,
+           float       alpha) -> Quat {
   const float t  = Clamp01(alpha);
   const Quat  q0 = Normalized(a);
   Quat        q1 = Normalized(b);

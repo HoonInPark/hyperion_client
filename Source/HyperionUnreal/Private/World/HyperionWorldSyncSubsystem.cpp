@@ -26,9 +26,7 @@ void UHyperionWorldSyncSubsystem::Deinitialize() {
   Super::Deinitialize();
 }
 
-TStatId UHyperionWorldSyncSubsystem::GetStatId() const {
-  RETURN_QUICK_DECLARE_CYCLE_STAT(UHyperionWorldSyncSubsystem, STATGROUP_Tickables);
-}
+TStatId UHyperionWorldSyncSubsystem::GetStatId() const { RETURN_QUICK_DECLARE_CYCLE_STAT(UHyperionWorldSyncSubsystem, STATGROUP_Tickables); }
 
 void UHyperionWorldSyncSubsystem::Tick(float DeltaTime) {
   Super::Tick(DeltaTime);
@@ -66,11 +64,7 @@ void UHyperionWorldSyncSubsystem::Tick(float DeltaTime) {
     if (!Actor) {
       FActorSpawnParameters Params;
       Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-      Actor                                 = World->SpawnActor<AHyperionCombatantActor>(
-          AHyperionCombatantActor::StaticClass(),
-          State.PositionCm,
-          State.Orientation.Rotator(),
-          Params);
+      Actor                                 = World->SpawnActor<AHyperionCombatantActor>(AHyperionCombatantActor::StaticClass(), State.PositionCm, State.Orientation.Rotator(), Params);
       if (Actor) {
         CombatantActors.Add(State.EntityId, Actor);
       }
@@ -91,18 +85,10 @@ void UHyperionWorldSyncSubsystem::Tick(float DeltaTime) {
     }
 
     if (bDrawDebug && State.ThermalBand != EHyperionThermalBand::Undetected) {
-      const FColor ThermalColor =
-          (State.ThermalBand == EHyperionThermalBand::BrightBeacon) ? FColor::Orange : (State.ThermalBand == EHyperionThermalBand::ClearSilhouette) ? FColor::Yellow
-                                                                                                                                                    : FColor::Cyan;
-      DrawDebugString(
-          World,
-          State.PositionCm + FVector(0.0, 0.0, 110.0),
-          TEXT("THERMAL"),
-          nullptr,
-          ThermalColor,
-          0.05f,
-          true,
-          1.0f);
+      const FColor ThermalColor = (State.ThermalBand == EHyperionThermalBand::BrightBeacon)      ? FColor::Orange
+                                  : (State.ThermalBand == EHyperionThermalBand::ClearSilhouette) ? FColor::Yellow
+                                                                                                 : FColor::Cyan;
+      DrawDebugString(World, State.PositionCm + FVector(0.0, 0.0, 110.0), TEXT("THERMAL"), nullptr, ThermalColor, 0.05f, true, 1.0f);
     }
   }
 
@@ -131,11 +117,7 @@ void UHyperionWorldSyncSubsystem::Tick(float DeltaTime) {
     if (!FieldActor) {
       FActorSpawnParameters Params;
       Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-      FieldActor                            = World->SpawnActor<AHyperionAntiGravityFieldActor>(
-          AHyperionAntiGravityFieldActor::StaticClass(),
-          FieldState.CenterCm,
-          FRotator::ZeroRotator,
-          Params);
+      FieldActor                            = World->SpawnActor<AHyperionAntiGravityFieldActor>(AHyperionAntiGravityFieldActor::StaticClass(), FieldState.CenterCm, FRotator::ZeroRotator, Params);
       if (FieldActor) {
         FieldActors.Add(FieldState.VolumeId, FieldActor);
       }
@@ -162,16 +144,7 @@ void UHyperionWorldSyncSubsystem::Tick(float DeltaTime) {
 
   if (bDrawDebug) {
     for (const hyperion::domain::InFlightGrenadeState& Grenade : RenderView->in_flight_grenades) {
-      DrawDebugSphere(
-          World,
-          FHyperionTypeAdapter::ToUeVector(Grenade.position_cm),
-          18.0f,
-          8,
-          FColor(80, 220, 255),
-          false,
-          0.05f,
-          0,
-          1.5f);
+      DrawDebugSphere(World, FHyperionTypeAdapter::ToUeVector(Grenade.position_cm), 18.0f, 8, FColor(80, 220, 255), false, 0.05f, 0, 1.5f);
     }
   }
 }
@@ -183,10 +156,9 @@ AHyperionCombatantActor* UHyperionWorldSyncSubsystem::FindCombatantActor(int64 E
   return nullptr;
 }
 
-int64 UHyperionWorldSyncSubsystem::FindNearestInteractableTarget(
-    const FVector& OriginCm,
-    float          MaxRangeCm,
-    int64          ExcludeEntityId) const {
+int64 UHyperionWorldSyncSubsystem::FindNearestInteractableTarget(const FVector& OriginCm,
+                                                                 float          MaxRangeCm,
+                                                                 int64          ExcludeEntityId) const {
   int64  BestId     = 0;
   double BestDistSq = static_cast<double>(MaxRangeCm) * static_cast<double>(MaxRangeCm);
 
@@ -195,8 +167,7 @@ int64 UHyperionWorldSyncSubsystem::FindNearestInteractableTarget(
       continue;
     }
     const FHyperionCombatantViewState& State = Pair.Value->GetCurrentState();
-    if (State.Lifecycle != EHyperionLifecycle::DownedDbno &&
-        State.Lifecycle != EHyperionLifecycle::Captured) {
+    if (State.Lifecycle != EHyperionLifecycle::DownedDbno && State.Lifecycle != EHyperionLifecycle::Captured) {
       continue;
     }
     const double DistSq = FVector::DistSquared(OriginCm, State.PositionCm);

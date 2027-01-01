@@ -20,12 +20,7 @@ void AHyperionCombatantActor::ApplyRenderView(const FHyperionCombatantViewState&
   const EHyperionLaserChargeTier    PreviousCharge  = CurrentState.LaserChargeTier;
   const EHyperionThermalBand        PreviousThermal = CurrentState.ThermalBand;
 
-  SetActorLocationAndRotation(
-      State.PositionCm,
-      State.Orientation,
-      false,
-      nullptr,
-      ETeleportType::TeleportPhysics);
+  SetActorLocationAndRotation(State.PositionCm, State.Orientation, false, nullptr, ETeleportType::TeleportPhysics);
 
   if (UCharacterMovementComponent* MoveComp = GetCharacterMovement()) {
     if (!State.GravityDirection.IsNearlyZero()) {
@@ -33,8 +28,7 @@ void AHyperionCombatantActor::ApplyRenderView(const FHyperionCombatantViewState&
     }
     MoveComp->GravityScale = static_cast<float>(State.GravityMilliG) / 1000.0f;
 
-    const EMovementMode DesiredMode =
-        (State.ControlMode == EHyperionControlMode::Grounded) ? MOVE_Walking : MOVE_Flying;
+    const EMovementMode DesiredMode = (State.ControlMode == EHyperionControlMode::Grounded) ? MOVE_Walking : MOVE_Flying;
     if (MoveComp->MovementMode != DesiredMode) {
       MoveComp->SetMovementMode(DesiredMode);
     }
@@ -47,14 +41,8 @@ void AHyperionCombatantActor::ApplyRenderView(const FHyperionCombatantViewState&
   if (!bHasAppliedState || PreviousMode != CurrentState.ControlMode) {
     OnControlModeChanged(PreviousMode, CurrentState.ControlMode);
   }
-  if (!bHasAppliedState ||
-      PreviousCharge != CurrentState.LaserChargeTier ||
-      PreviousShroud != CurrentState.OpticalShroudState ||
-      PreviousGlow != CurrentState.SuitGlowLevel) {
-    OnLaserVisualUpdated(
-        CurrentState.LaserChargeTier,
-        CurrentState.OpticalShroudState,
-        CurrentState.SuitGlowLevel);
+  if (!bHasAppliedState || PreviousCharge != CurrentState.LaserChargeTier || PreviousShroud != CurrentState.OpticalShroudState || PreviousGlow != CurrentState.SuitGlowLevel) {
+    OnLaserVisualUpdated(CurrentState.LaserChargeTier, CurrentState.OpticalShroudState, CurrentState.SuitGlowLevel);
   }
   if (!bHasAppliedState || PreviousThermal != CurrentState.ThermalBand) {
     OnThermalHighlightUpdated(CurrentState.ThermalBand);
@@ -63,6 +51,4 @@ void AHyperionCombatantActor::ApplyRenderView(const FHyperionCombatantViewState&
   bHasAppliedState = true;
 }
 
-const FHyperionCombatantViewState& AHyperionCombatantActor::GetCurrentState() const {
-  return CurrentState;
-}
+const FHyperionCombatantViewState& AHyperionCombatantActor::GetCurrentState() const { return CurrentState; }

@@ -85,9 +85,8 @@ auto LoopbackServerStub::BuildCurrentSnapshot() const -> domain::WorldSnapshot {
   return snapshot;
 }
 
-auto LoopbackServerStub::StepAuthoritativeTick(
-    domain::Milliseconds                step_ms,
-    const ScenarioEnvironmentDirective& directive) -> domain::WorldSnapshot {
+auto LoopbackServerStub::StepAuthoritativeTick(domain::Milliseconds                step_ms,
+                                               const ScenarioEnvironmentDirective& directive) -> domain::WorldSnapshot {
   const domain::Milliseconds safe_step_ms = step_ms > 0 ? step_ms : 100;
   const float                dt_seconds   = static_cast<float>(safe_step_ms) / 1000.0f;
 
@@ -99,18 +98,10 @@ auto LoopbackServerStub::StepAuthoritativeTick(
     anti_gravity_volumes_.clear();
   } else {
     for (domain::AntiGravityVolumeState& volume : anti_gravity_volumes_) {
-      volume.remaining_duration_ms =
-          (volume.remaining_duration_ms > safe_step_ms)
-              ? (volume.remaining_duration_ms - safe_step_ms)
-              : 0;
+      volume.remaining_duration_ms = (volume.remaining_duration_ms > safe_step_ms) ? (volume.remaining_duration_ms - safe_step_ms) : 0;
     }
     anti_gravity_volumes_.erase(
-        std::remove_if(
-            anti_gravity_volumes_.begin(),
-            anti_gravity_volumes_.end(),
-            [](const domain::AntiGravityVolumeState& volume) {
-              return volume.remaining_duration_ms <= 0;
-            }),
+        std::remove_if(anti_gravity_volumes_.begin(), anti_gravity_volumes_.end(), [](const domain::AntiGravityVolumeState& volume) { return volume.remaining_duration_ms <= 0; }),
         anti_gravity_volumes_.end());
   }
 
@@ -125,9 +116,7 @@ auto LoopbackServerStub::StepAuthoritativeTick(
     } else {
       local->ground_contact = domain::GroundContactState::Floating;
       if (local->thruster.status == domain::ThrusterStatus::InactiveInGravity) {
-        local->thruster.status = (local->thruster.continuous_fuel_units > 0)
-                                     ? domain::ThrusterStatus::Ready
-                                     : domain::ThrusterStatus::Depleted;
+        local->thruster.status = (local->thruster.continuous_fuel_units > 0) ? domain::ThrusterStatus::Ready : domain::ThrusterStatus::Depleted;
       }
     }
 
@@ -170,8 +159,7 @@ auto LoopbackServerStub::StepAuthoritativeTick(
         if (local->thruster.reserve_cartridges > 0) {
           --local->thruster.reserve_cartridges;
           local->thruster.continuous_fuel_units = local->thruster.max_fuel_units;
-          local->thruster.status =
-              is_zero_g ? domain::ThrusterStatus::Ready : domain::ThrusterStatus::InactiveInGravity;
+          local->thruster.status                = is_zero_g ? domain::ThrusterStatus::Ready : domain::ThrusterStatus::InactiveInGravity;
 
           acks.push_back(domain::CommandAck{
               cmd.sequence,
@@ -194,15 +182,11 @@ auto LoopbackServerStub::StepAuthoritativeTick(
             0.0f,
         };
         local->pose.position_cm += delta;
-      } else if (cmd.movement.capability == domain::LocomotionCapability::ZeroGThrusterActive &&
-                 domain::LengthSquared(cmd.movement.thrust_vector) > 0.0f) {
-        local->pose.velocity_cm_per_sec +=
-            cmd.movement.thrust_vector * (kThrusterVelocityGainCmPerSec2 * dt_seconds);
+      } else if (cmd.movement.capability == domain::LocomotionCapability::ZeroGThrusterActive && domain::LengthSquared(cmd.movement.thrust_vector) > 0.0f) {
+        local->pose.velocity_cm_per_sec += cmd.movement.thrust_vector * (kThrusterVelocityGainCmPerSec2 * dt_seconds);
         const std::int32_t next_fuel          = local->thruster.continuous_fuel_units - kThrusterBurnPerStepUnits;
         local->thruster.continuous_fuel_units = next_fuel > 0 ? next_fuel : 0;
-        local->thruster.status                = (local->thruster.continuous_fuel_units > 0)
-                                                    ? domain::ThrusterStatus::Thrusting
-                                                    : domain::ThrusterStatus::Depleted;
+        local->thruster.status                = (local->thruster.continuous_fuel_units > 0) ? domain::ThrusterStatus::Thrusting : domain::ThrusterStatus::Depleted;
       }
     }
 
@@ -230,8 +214,7 @@ auto LoopbackServerStub::StepAuthoritativeTick(
       enemy->elevation_above_cover_cm += static_cast<std::int32_t>(kAntiGravityLiftStepCm);
       enemy->cover_state    = domain::CoverState::FlushedByAntiGravity;
       enemy->ground_contact = domain::GroundContactState::Floating;
-    } else if (anti_gravity_volumes_.empty() &&
-               enemy->cover_state == domain::CoverState::FlushedByAntiGravity) {
+    } else if (anti_gravity_volumes_.empty() && enemy->cover_state == domain::CoverState::FlushedByAntiGravity) {
       enemy->cover_state    = domain::CoverState::Exposed;
       enemy->ground_contact = domain::GroundContactState::Airborne;
     }

@@ -19,14 +19,15 @@ class HYPERIONUNREAL_API UHyperionWorldSyncSubsystem final : public UTickableWor
   virtual void    Tick(float DeltaTime) override;
   virtual TStatId GetStatId() const override;
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|World")
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|World")
   AHyperionCombatantActor* FindCombatantActor(int64 EntityId) const;
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|World")
-  int64 FindNearestInteractableTarget(
-      const FVector& OriginCm,
-      float          MaxRangeCm,
-      int64          ExcludeEntityId) const;
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|World")
+  int64 FindNearestInteractableTarget(const FVector& OriginCm,
+                                      float          MaxRangeCm,
+                                      int64          ExcludeEntityId) const;
 
  private:
   void ClearSpawnedActors();

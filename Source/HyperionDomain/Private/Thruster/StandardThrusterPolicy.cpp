@@ -6,7 +6,8 @@ namespace hyperion::domain {
 
 namespace {
 
-auto BurnRateForManeuver(ThrusterManeuver maneuver, const ThrusterPolicyConfig& cfg) -> std::int32_t {
+auto BurnRateForManeuver(ThrusterManeuver            maneuver,
+                         const ThrusterPolicyConfig& cfg) -> std::int32_t {
   switch (maneuver) {
     case ThrusterManeuver::Translate:
       return cfg.translate_units_per_sec;
@@ -22,13 +23,10 @@ auto BurnRateForManeuver(ThrusterManeuver maneuver, const ThrusterPolicyConfig& 
 
 } // namespace
 
-auto StandardThrusterPolicy::CanThrust(
-    ControlMode                  mode,
-    const ThrusterState&         thruster,
-    const AntiGravityRuleConfig& rule_cfg) const -> ThrusterUseCheck {
-  const bool mode_allowed =
-      (mode == ControlMode::ZeroGThruster) ||
-      (mode == ControlMode::AntiGravitySuspended && rule_cfg.allow_thruster_escape_in_anti_gravity);
+auto StandardThrusterPolicy::CanThrust(ControlMode                  mode,
+                                       const ThrusterState&         thruster,
+                                       const AntiGravityRuleConfig& rule_cfg) const -> ThrusterUseCheck {
+  const bool mode_allowed = (mode == ControlMode::ZeroGThruster) || (mode == ControlMode::AntiGravitySuspended && rule_cfg.allow_thruster_escape_in_anti_gravity);
   if (!mode_allowed) {
     return ThrusterUseCheck::NotInZeroG;
   }
@@ -48,9 +46,8 @@ auto StandardThrusterPolicy::CanThrust(
   return ThrusterUseCheck::Allowed;
 }
 
-auto StandardThrusterPolicy::CanReloadCartridge(
-    const ThrusterState& thruster,
-    bool                 has_pending_reload) const -> ThrusterReloadCheck {
+auto StandardThrusterPolicy::CanReloadCartridge(const ThrusterState& thruster,
+                                                bool                 has_pending_reload) const -> ThrusterReloadCheck {
   if (has_pending_reload) {
     return ThrusterReloadCheck::RequestPending;
   }
@@ -70,9 +67,8 @@ auto StandardThrusterPolicy::CanReloadCartridge(
   return ThrusterReloadCheck::Allowed;
 }
 
-auto StandardThrusterPolicy::EvaluateHudAlert(
-    const ThrusterState&        thruster,
-    const ThrusterPolicyConfig& cfg) const -> ThrusterHudAlert {
+auto StandardThrusterPolicy::EvaluateHudAlert(const ThrusterState&        thruster,
+                                              const ThrusterPolicyConfig& cfg) const -> ThrusterHudAlert {
   if (thruster.status == ThrusterStatus::Reloading) {
     return ThrusterHudAlert::Reloading;
   }
@@ -85,8 +81,7 @@ auto StandardThrusterPolicy::EvaluateHudAlert(
   }
 
   if (thruster.max_fuel_units > 0) {
-    const std::int64_t permille =
-        (static_cast<std::int64_t>(thruster.continuous_fuel_units) * 1000) / thruster.max_fuel_units;
+    const std::int64_t permille = (static_cast<std::int64_t>(thruster.continuous_fuel_units) * 1000) / thruster.max_fuel_units;
     if (permille <= cfg.low_fuel_ratio_permille) {
       return ThrusterHudAlert::LowFuel;
     }
@@ -95,11 +90,10 @@ auto StandardThrusterPolicy::EvaluateHudAlert(
   return ThrusterHudAlert::Nominal;
 }
 
-auto StandardThrusterPolicy::EstimateRemainingBurnMs(
-    const ThrusterState&        thruster,
-    ThrusterManeuver            maneuver,
-    float                       throttle_magnitude,
-    const ThrusterPolicyConfig& cfg) const -> Milliseconds {
+auto StandardThrusterPolicy::EstimateRemainingBurnMs(const ThrusterState&        thruster,
+                                                     ThrusterManeuver            maneuver,
+                                                     float                       throttle_magnitude,
+                                                     const ThrusterPolicyConfig& cfg) const -> Milliseconds {
   const float        throttle      = Clamp01(throttle_magnitude);
   const std::int32_t units_per_sec = BurnRateForManeuver(maneuver, cfg);
   if (thruster.continuous_fuel_units <= 0 || throttle <= 0.0f || units_per_sec <= 0) {

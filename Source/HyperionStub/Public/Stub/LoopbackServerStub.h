@@ -21,9 +21,8 @@ class LoopbackServerStub final : public domain::ICommandDispatcher {
 
   auto DispatchCommand(const domain::PlayerCommand& command) -> bool override;
   auto BuildCurrentSnapshot() const -> domain::WorldSnapshot;
-  auto StepAuthoritativeTick(
-      domain::Milliseconds                step_ms,
-      const ScenarioEnvironmentDirective& directive) -> domain::WorldSnapshot;
+  auto StepAuthoritativeTick(domain::Milliseconds                step_ms,
+                             const ScenarioEnvironmentDirective& directive) -> domain::WorldSnapshot;
 
  private:
   auto FindPlayerMutable(domain::EntityId entity_id) -> domain::PlayerSnapshot*;

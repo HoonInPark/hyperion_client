@@ -4,7 +4,8 @@
 
 #include "Stub/StubScenarioRunner.h"
 
-auto main(int argc, char** argv) -> int {
+auto main(int    argc,
+          char** argv) -> int {
   std::string_view scenario = "default";
   for (int i = 1; i + 1 < argc; i += 2) {
     if (std::strcmp(argv[i], "--scenario") == 0) {

@@ -13,26 +13,22 @@ HYPERION_TEST(ControlModeResolutionMatchesGravityState) {
   EffectiveGravity normal{};
   normal.mode          = GravityFieldMode::Normal;
   normal.primary_cause = GravityCause::PlanetaryDefault;
-  EXPECT_EQ(locomotion.ResolveControlMode(normal, GroundContactState::OnSurface),
-            ControlMode::Grounded);
+  EXPECT_EQ(locomotion.ResolveControlMode(normal, GroundContactState::OnSurface), ControlMode::Grounded);
 
   EffectiveGravity warning{};
   warning.mode          = GravityFieldMode::TransitioningToZeroG;
   warning.primary_cause = GravityCause::StarshipGeneratorOffline;
-  EXPECT_EQ(locomotion.ResolveControlMode(warning, GroundContactState::OnSurface),
-            ControlMode::Grounded);
+  EXPECT_EQ(locomotion.ResolveControlMode(warning, GroundContactState::OnSurface), ControlMode::Grounded);
 
   EffectiveGravity zero_g{};
   zero_g.mode          = GravityFieldMode::ZeroGravity;
   zero_g.primary_cause = GravityCause::PlanetaryZeroGTransit;
-  EXPECT_EQ(locomotion.ResolveControlMode(zero_g, GroundContactState::Floating),
-            ControlMode::ZeroGThruster);
+  EXPECT_EQ(locomotion.ResolveControlMode(zero_g, GroundContactState::Floating), ControlMode::ZeroGThruster);
 
   EffectiveGravity anti_g{};
   anti_g.mode          = GravityFieldMode::Inverted;
   anti_g.primary_cause = GravityCause::AntiGravityVolume;
-  EXPECT_EQ(locomotion.ResolveControlMode(anti_g, GroundContactState::Floating),
-            ControlMode::AntiGravitySuspended);
+  EXPECT_EQ(locomotion.ResolveControlMode(anti_g, GroundContactState::Floating), ControlMode::AntiGravitySuspended);
 }
 
 HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
@@ -56,12 +52,7 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
   active_thruster.reserve_cartridges    = 2;
   active_thruster.status                = ThrusterStatus::Ready;
 
-  const SanitizedMovementInput grounded = locomotion.SanitizeMovementInput(
-      ControlMode::Grounded,
-      raw,
-      active_thruster,
-      thruster_policy,
-      rule_cfg);
+  const SanitizedMovementInput grounded = locomotion.SanitizeMovementInput(ControlMode::Grounded, raw, active_thruster, thruster_policy, rule_cfg);
   EXPECT_EQ(grounded.capability, LocomotionCapability::FullGrounded);
   EXPECT_NEAR(grounded.ground_forward, 0.7071067f, 1e-4f);
   EXPECT_NEAR(grounded.ground_strafe, 0.7071067f, 1e-4f);
@@ -71,12 +62,7 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
   EXPECT_NEAR(Length(grounded.thrust_vector), 0.0f, 1e-5f);
   EXPECT_FALSE(grounded.stabilize_requested);
 
-  const SanitizedMovementInput zero_g = locomotion.SanitizeMovementInput(
-      ControlMode::ZeroGThruster,
-      raw,
-      active_thruster,
-      thruster_policy,
-      rule_cfg);
+  const SanitizedMovementInput zero_g = locomotion.SanitizeMovementInput(ControlMode::ZeroGThruster, raw, active_thruster, thruster_policy, rule_cfg);
   EXPECT_EQ(zero_g.capability, LocomotionCapability::ZeroGThrusterActive);
   EXPECT_NEAR(Length(zero_g.thrust_vector), 1.0f, 1e-4f);
   EXPECT_NEAR(zero_g.roll_axis, -1.0f, 1e-4f);
@@ -87,32 +73,17 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
   ThrusterState depleted             = active_thruster;
   depleted.continuous_fuel_units     = 0;
   depleted.status                    = ThrusterStatus::Depleted;
-  const SanitizedMovementInput drift = locomotion.SanitizeMovementInput(
-      ControlMode::ZeroGThruster,
-      raw,
-      depleted,
-      thruster_policy,
-      rule_cfg);
+  const SanitizedMovementInput drift = locomotion.SanitizeMovementInput(ControlMode::ZeroGThruster, raw, depleted, thruster_policy, rule_cfg);
   EXPECT_EQ(drift.capability, LocomotionCapability::ZeroGDriftOnly);
   EXPECT_NEAR(Length(drift.thrust_vector), 0.0f, 1e-5f);
   EXPECT_FALSE(drift.stabilize_requested);
 
-  const SanitizedMovementInput suspended_locked = locomotion.SanitizeMovementInput(
-      ControlMode::AntiGravitySuspended,
-      raw,
-      active_thruster,
-      thruster_policy,
-      rule_cfg);
+  const SanitizedMovementInput suspended_locked = locomotion.SanitizeMovementInput(ControlMode::AntiGravitySuspended, raw, active_thruster, thruster_policy, rule_cfg);
   EXPECT_EQ(suspended_locked.capability, LocomotionCapability::SuspendedNoMovement);
   EXPECT_NEAR(Length(suspended_locked.thrust_vector), 0.0f, 1e-5f);
 
   rule_cfg.allow_thruster_escape_in_anti_gravity = true;
-  const SanitizedMovementInput suspended_escape  = locomotion.SanitizeMovementInput(
-      ControlMode::AntiGravitySuspended,
-      raw,
-      active_thruster,
-      thruster_policy,
-      rule_cfg);
+  const SanitizedMovementInput suspended_escape  = locomotion.SanitizeMovementInput(ControlMode::AntiGravitySuspended, raw, active_thruster, thruster_policy, rule_cfg);
   EXPECT_EQ(suspended_escape.capability, LocomotionCapability::SuspendedThrusterEscape);
   EXPECT_NEAR(Length(suspended_escape.thrust_vector), 1.0f, 1e-4f);
 }
@@ -153,6 +124,4 @@ HYPERION_TEST(ThrusterReloadAlertsAndBurnEstimate) {
   EXPECT_EQ(policy.EstimateRemainingBurnMs(state, ThrusterManeuver::Translate, 1.0f, cfg), 0);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

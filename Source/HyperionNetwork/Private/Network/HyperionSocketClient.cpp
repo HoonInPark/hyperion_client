@@ -40,15 +40,12 @@ auto QueryBoundUdpNumber(SOCKET sock) -> std::uint16_t {
   return ntohs(addr.sin_port);
 }
 
-auto SendAllTcp(SOCKET sock, std::span<const std::uint8_t> data) -> bool {
+auto SendAllTcp(SOCKET                        sock,
+                std::span<const std::uint8_t> data) -> bool {
   std::size_t sent_total = 0;
   while (sent_total < data.size()) {
     const int chunk = static_cast<int>(std::min<std::size_t>(data.size() - sent_total, 65536));
-    const int sent  = send(
-        sock,
-        reinterpret_cast<const char*>(data.data() + sent_total),
-        chunk,
-        0);
+    const int sent  = send(sock, reinterpret_cast<const char*>(data.data() + sent_total), chunk, 0);
     if (sent <= 0) {
       return false;
     }
@@ -57,14 +54,12 @@ auto SendAllTcp(SOCKET sock, std::span<const std::uint8_t> data) -> bool {
   return true;
 }
 
-auto RecvExactTcp(SOCKET sock, std::uint8_t* dst, std::size_t count) -> bool {
+auto RecvExactTcp(SOCKET        sock,
+                  std::uint8_t* dst,
+                  std::size_t   count) -> bool {
   std::size_t total = 0;
   while (total < count) {
-    const int received = recv(
-        sock,
-        reinterpret_cast<char*>(dst + total),
-        static_cast<int>(count - total),
-        0);
+    const int received = recv(sock, reinterpret_cast<char*>(dst + total), static_cast<int>(count - total), 0);
     if (received <= 0) {
       return false;
     }
@@ -78,10 +73,8 @@ auto RecvFramedTcpBlocking(SOCKET sock) -> std::vector<std::uint8_t> {
   if (!RecvExactTcp(sock, header, 4)) {
     return {};
   }
-  const std::uint32_t len = static_cast<std::uint32_t>(header[0]) |
-                            (static_cast<std::uint32_t>(header[1]) << 8) |
-                            (static_cast<std::uint32_t>(header[2]) << 16) |
-                            (static_cast<std::uint32_t>(header[3]) << 24);
+  const std::uint32_t len =
+      static_cast<std::uint32_t>(header[0]) | (static_cast<std::uint32_t>(header[1]) << 8) | (static_cast<std::uint32_t>(header[2]) << 16) | (static_cast<std::uint32_t>(header[3]) << 24);
   if (len == 0 || len > kMaxWirePacketBytes) {
     return {};
   }
@@ -106,9 +99,7 @@ struct HyperionSocketClientImpl {
   std::vector<std::uint8_t> tcp_recv_buf;
 #endif
 
-  ~HyperionSocketClientImpl() {
-    Disconnect();
-  }
+  ~HyperionSocketClientImpl() { Disconnect(); }
 
   auto Disconnect() -> void {
 #ifdef _WIN32
@@ -163,18 +154,8 @@ struct HyperionSocketClientImpl {
     }
 
     const DWORD timeout_ms = static_cast<DWORD>(config.socket_timeout_ms > 0 ? config.socket_timeout_ms : 2000);
-    setsockopt(
-        tcp_socket,
-        SOL_SOCKET,
-        SO_RCVTIMEO,
-        reinterpret_cast<const char*>(&timeout_ms),
-        static_cast<int>(sizeof(timeout_ms)));
-    setsockopt(
-        tcp_socket,
-        SOL_SOCKET,
-        SO_SNDTIMEO,
-        reinterpret_cast<const char*>(&timeout_ms),
-        static_cast<int>(sizeof(timeout_ms)));
+    setsockopt(tcp_socket, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout_ms), static_cast<int>(sizeof(timeout_ms)));
+    setsockopt(tcp_socket, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&timeout_ms), static_cast<int>(sizeof(timeout_ms)));
 
     sockaddr_in server_tcp_addr{};
     server_tcp_addr.sin_family = AF_INET;
@@ -191,14 +172,9 @@ struct HyperionSocketClientImpl {
       return outcome;
     }
 
-    const std::string_view          version    = config.protocol_version_override.empty()
-                                                     ? ClientWireCodec::ExpectedProtocolVersion()
-                                                     : std::string_view(config.protocol_version_override);
-    const std::string_view          schema_sha = config.schema_sha256_override.empty()
-                                                     ? ClientWireCodec::ExpectedSchemaSha256()
-                                                     : std::string_view(config.schema_sha256_override);
-    const std::vector<std::uint8_t> req_bytes =
-        ClientWireCodec::EncodeHandshakeRequest(version, schema_sha, config.client_name, local_udp_num);
+    const std::string_view          version    = config.protocol_version_override.empty() ? ClientWireCodec::ExpectedProtocolVersion() : std::string_view(config.protocol_version_override);
+    const std::string_view          schema_sha = config.schema_sha256_override.empty() ? ClientWireCodec::ExpectedSchemaSha256() : std::string_view(config.schema_sha256_override);
+    const std::vector<std::uint8_t> req_bytes  = ClientWireCodec::EncodeHandshakeRequest(version, schema_sha, config.client_name, local_udp_num);
     const std::vector<std::uint8_t> framed_req = ClientWireCodec::FrameTcpPacket(req_bytes);
     if (!SendAllTcp(tcp_socket, framed_req)) {
       Disconnect();
@@ -264,13 +240,8 @@ struct HyperionSocketClientImpl {
     }
     const std::vector<std::uint8_t> encoded = ClientWireCodec::EncodeClientInput(command);
     if (use_udp && udp_socket != kInvalidSock) {
-      const int sent = sendto(
-          udp_socket,
-          reinterpret_cast<const char*>(encoded.data()),
-          static_cast<int>(encoded.size()),
-          0,
-          reinterpret_cast<const sockaddr*>(&server_udp_addr),
-          sizeof(server_udp_addr));
+      const int sent =
+          sendto(udp_socket, reinterpret_cast<const char*>(encoded.data()), static_cast<int>(encoded.size()), 0, reinterpret_cast<const sockaddr*>(&server_udp_addr), sizeof(server_udp_addr));
       return sent == static_cast<int>(encoded.size());
     }
     if (tcp_socket == kInvalidSock) {
@@ -298,8 +269,7 @@ struct HyperionSocketClientImpl {
         if (n <= 0) {
           break;
         }
-        const std::optional<domain::WorldSnapshot> snap =
-            ClientWireCodec::DecodeWorldSnapshot(std::span<const std::uint8_t>(buf, static_cast<std::size_t>(n)));
+        const std::optional<domain::WorldSnapshot> snap = ClientWireCodec::DecodeWorldSnapshot(std::span<const std::uint8_t>(buf, static_cast<std::size_t>(n)));
         if (snap.has_value()) {
           out_snapshots.push_back(snap.value());
           ++count;
@@ -348,17 +318,11 @@ HyperionSocketClient::HyperionSocketClient()
 
 HyperionSocketClient::~HyperionSocketClient() = default;
 
-auto HyperionSocketClient::ConnectAndHandshake(const NetworkClientConfig& config) -> HandshakeOutcome {
-  return impl_->ConnectAndHandshake(config);
-}
+auto HyperionSocketClient::ConnectAndHandshake(const NetworkClientConfig& config) -> HandshakeOutcome { return impl_->ConnectAndHandshake(config); }
 
-auto HyperionSocketClient::DispatchCommand(const domain::PlayerCommand& command) -> bool {
-  return impl_->DispatchCommand(command);
-}
+auto HyperionSocketClient::DispatchCommand(const domain::PlayerCommand& command) -> bool { return impl_->DispatchCommand(command); }
 
-auto HyperionSocketClient::PollSnapshots(std::vector<domain::WorldSnapshot>& out_snapshots) -> std::size_t {
-  return impl_->PollSnapshots(out_snapshots);
-}
+auto HyperionSocketClient::PollSnapshots(std::vector<domain::WorldSnapshot>& out_snapshots) -> std::size_t { return impl_->PollSnapshots(out_snapshots); }
 
 auto HyperionSocketClient::IsConnected() const -> bool {
 #ifdef _WIN32
@@ -368,8 +332,6 @@ auto HyperionSocketClient::IsConnected() const -> bool {
 #endif
 }
 
-auto HyperionSocketClient::Disconnect() -> void {
-  impl_->Disconnect();
-}
+auto HyperionSocketClient::Disconnect() -> void { impl_->Disconnect(); }
 
 } // namespace hyperion::network

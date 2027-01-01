@@ -18,9 +18,8 @@ class StubLogSink final : public domain::IDomainEventSink {
   auto OnDomainEvent(const domain::DomainEvent& event) -> void override;
 
   auto LogStageBanner(std::string_view stage_title) -> void;
-  auto LogSnapshotIngested(
-      const domain::WorldSnapshot& snapshot,
-      domain::SnapshotIngestResult result) -> void;
+  auto LogSnapshotIngested(const domain::WorldSnapshot& snapshot,
+                           domain::SnapshotIngestResult result) -> void;
   auto LogCommandSubmission(const domain::CommandSubmissionResult& result) -> void;
   auto LogRenderView(const domain::WorldRenderView& view) -> void;
   auto GetEventCount() const -> std::size_t;

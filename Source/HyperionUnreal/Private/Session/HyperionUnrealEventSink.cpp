@@ -7,14 +7,13 @@ void FHyperionUnrealEventSink::OnDomainEvent(const hyperion::domain::DomainEvent
   Notice.ServerTick = static_cast<int64>(Event.server_tick);
   Notice.EntityId   = static_cast<int64>(Event.entity_id);
   Notice.Category   = EventKindToString(Event.kind);
-  Notice.Summary    = FString::Printf(
-      TEXT("[t=%lld] %s entity=%lld sector=%lld g=%dmG seq=%llu"),
-      static_cast<long long>(Event.server_tick),
-      *Notice.Category,
-      static_cast<long long>(Event.entity_id),
-      static_cast<long long>(Event.sector_id),
-      Event.gravity_mg,
-      static_cast<unsigned long long>(Event.input_sequence));
+  Notice.Summary    = FString::Printf(TEXT("[t=%lld] %s entity=%lld sector=%lld g=%dmG seq=%llu"),
+                                      static_cast<long long>(Event.server_tick),
+                                      *Notice.Category,
+                                      static_cast<long long>(Event.entity_id),
+                                      static_cast<long long>(Event.sector_id),
+                                      Event.gravity_mg,
+                                      static_cast<unsigned long long>(Event.input_sequence));
 
   UE_LOG(LogHyperionUnreal, Log, TEXT("%s"), *Notice.Summary);
   PendingNotices.Add(MoveTemp(Notice));

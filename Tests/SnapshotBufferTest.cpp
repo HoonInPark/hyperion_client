@@ -5,7 +5,8 @@ using namespace hyperion::domain;
 
 namespace {
 
-auto MakeSnapshot(ServerTick tick, Milliseconds time_ms) -> WorldSnapshot {
+auto MakeSnapshot(ServerTick   tick,
+                  Milliseconds time_ms) -> WorldSnapshot {
   WorldSnapshot snap{};
   snap.server_tick    = tick;
   snap.server_time_ms = time_ms;
@@ -59,6 +60,4 @@ HYPERION_TEST(CapacityEvictionAndBoundaryClamping) {
   EXPECT_EQ(buffer.Size(), 0ULL);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

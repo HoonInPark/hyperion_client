@@ -26,9 +26,7 @@ class RecordingEventSink final : public IDomainEventSink {
  public:
   std::vector<DomainEvent> events;
 
-  auto OnDomainEvent(const DomainEvent& event) -> void override {
-    events.push_back(event);
-  }
+  auto OnDomainEvent(const DomainEvent& event) -> void override { events.push_back(event); }
 
   auto CountKind(DomainEventKind kind) const -> std::size_t {
     std::size_t count = 0;
@@ -50,7 +48,9 @@ class OffsetPredictor final : public IMovementPredictor {
   }
 };
 
-auto MakePlayer(EntityId id, TeamId team, Vec3 pos_cm) -> PlayerSnapshot {
+auto MakePlayer(EntityId id,
+                TeamId   team,
+                Vec3     pos_cm) -> PlayerSnapshot {
   PlayerSnapshot player{};
   player.entity_id                            = id;
   player.team_id                              = team;
@@ -187,16 +187,7 @@ HYPERION_TEST(AntiGravityVolumeCoverFlushInterpolationAndCustomPredictor) {
   auto                predictor  = std::make_shared<OffsetPredictor>();
   ClientSessionConfig cfg{};
   cfg.interpolation_delay_ms = 50;
-  ClientDomainSession session(
-      1,
-      cfg,
-      dispatcher,
-      sink,
-      nullptr,
-      nullptr,
-      nullptr,
-      nullptr,
-      predictor);
+  ClientDomainSession session(1, cfg, dispatcher, sink, nullptr, nullptr, nullptr, nullptr, predictor);
 
   WorldSnapshot snap1{};
   snap1.server_tick                             = 10;
@@ -272,6 +263,4 @@ HYPERION_TEST(AntiGravityVolumeCoverFlushInterpolationAndCustomPredictor) {
   EXPECT_EQ(sink->CountKind(DomainEventKind::AntiGravityVolumeExpired), 1ULL);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

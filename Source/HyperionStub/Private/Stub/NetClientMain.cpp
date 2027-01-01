@@ -13,7 +13,8 @@
 
 namespace {
 
-auto ParseUint16Arg(const char* text, std::uint16_t fallback) -> std::uint16_t {
+auto ParseUint16Arg(const char*   text,
+                    std::uint16_t fallback) -> std::uint16_t {
   if (text == nullptr || text[0] == '\0') {
     return fallback;
   }
@@ -27,7 +28,8 @@ auto ParseUint16Arg(const char* text, std::uint16_t fallback) -> std::uint16_t {
 
 } // namespace
 
-auto main(int argc, char** argv) -> int {
+auto main(int    argc,
+          char** argv) -> int {
   hyperion::network::NetworkClientConfig net_cfg{};
   std::string                            mode = "udp";
 
@@ -78,22 +80,11 @@ auto main(int argc, char** argv) -> int {
     return 1;
   }
 
-  std::cout << "[NET] Handshake ACCEPTED mode=" << mode
-            << " actor_id=" << hs.assigned_actor_id
-            << " team_id=" << hs.assigned_team_id
-            << " sector_id=" << hs.initial_sector_id
-            << " server_udp=" << hs.server_udp_bind_number
-            << " version=" << hs.server_protocol_version
-            << " tick_hz=" << hs.match_config.tick_rate_hz
-            << " snapshot_hz=" << hs.match_config.snapshot_rate_hz
-            << " max_fuel=" << hs.match_config.thruster_max_fuel_units
-            << '\n';
+  std::cout << "[NET] Handshake ACCEPTED mode=" << mode << " actor_id=" << hs.assigned_actor_id << " team_id=" << hs.assigned_team_id << " sector_id=" << hs.initial_sector_id
+            << " server_udp=" << hs.server_udp_bind_number << " version=" << hs.server_protocol_version << " tick_hz=" << hs.match_config.tick_rate_hz
+            << " snapshot_hz=" << hs.match_config.snapshot_rate_hz << " max_fuel=" << hs.match_config.thruster_max_fuel_units << '\n';
 
-  hyperion::domain::ClientDomainSession session(
-      hs.assigned_actor_id,
-      hyperion::domain::ClientSessionConfig{},
-      socket_client,
-      sink);
+  hyperion::domain::ClientDomainSession session(hs.assigned_actor_id, hyperion::domain::ClientSessionConfig{}, socket_client, sink);
   session.ApplyMatchConfig(hs.match_config);
   session.SetConnectionState(hyperion::domain::SessionConnectionState::InMatch);
 
@@ -162,14 +153,8 @@ auto main(int argc, char** argv) -> int {
   socket_client->Disconnect();
   session.SetConnectionState(hyperion::domain::SessionConnectionState::Disconnected);
 
-  std::cout << "[NET] Summary mode=" << mode
-            << " accepted_snapshots=" << accepted_snapshots
-            << " sent_grenade=" << sent_grenade
-            << " sent_fire=" << sent_fire
-            << " saw_grenade_ack=" << saw_grenade_ack
-            << " saw_fire_ack=" << saw_fire_ack
-            << " events=" << sink->GetEventCount()
-            << '\n';
+  std::cout << "[NET] Summary mode=" << mode << " accepted_snapshots=" << accepted_snapshots << " sent_grenade=" << sent_grenade << " sent_fire=" << sent_fire << " saw_grenade_ack=" << saw_grenade_ack
+            << " saw_fire_ack=" << saw_fire_ack << " events=" << sink->GetEventCount() << '\n';
 
   return (accepted_snapshots >= 1 && sent_grenade && sent_fire && saw_grenade_ack && saw_fire_ack) ? 0 : 1;
 }

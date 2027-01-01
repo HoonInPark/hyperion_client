@@ -21,8 +21,7 @@ class HYPERIONDOMAIN_API IMovementPredictor {
  public:
   virtual ~IMovementPredictor() = default;
 
-  virtual auto PredictLocalPose(
-      const LocalPredictionInput& input) const -> EntityPose = 0;
+  virtual auto PredictLocalPose(const LocalPredictionInput& input) const -> EntityPose = 0;
 };
 
 } // namespace hyperion::domain

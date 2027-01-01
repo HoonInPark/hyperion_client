@@ -22,7 +22,8 @@ inline auto Registry() -> std::vector<TestCase>& {
 }
 
 struct TestRegistrar {
-  TestRegistrar(const char* name, void (*fn)(TestFailureState&)) {
+  TestRegistrar(const char* name,
+                void (*fn)(TestFailureState&)) {
     Registry().push_back(TestCase{name, fn});
   }
 };
@@ -61,21 +62,19 @@ inline auto RunAllTests() -> int {
 
 #define EXPECT_FALSE(expr) EXPECT_TRUE(!(expr))
 
-#define EXPECT_EQ(actual, expected)                                                              \
-  do {                                                                                           \
-    if (!((actual) == (expected))) {                                                             \
-      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_EQ failed: " #actual " == " #expected \
-                << '\n';                                                                         \
-      ++hyperion_state.failed_checks;                                                            \
-    }                                                                                            \
+#define EXPECT_EQ(actual, expected)                                                                       \
+  do {                                                                                                    \
+    if (!((actual) == (expected))) {                                                                      \
+      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_EQ failed: " #actual " == " #expected << '\n'; \
+      ++hyperion_state.failed_checks;                                                                     \
+    }                                                                                                     \
   } while (false)
 
-#define EXPECT_NEAR(actual, expected, eps)                                                          \
-  do {                                                                                              \
-    const double diff_val = std::fabs(static_cast<double>(actual) - static_cast<double>(expected)); \
-    if (diff_val > static_cast<double>(eps)) {                                                      \
-      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_NEAR failed: " #actual " ~= " #expected  \
-                << " (diff=" << diff_val << ")\n";                                                  \
-      ++hyperion_state.failed_checks;                                                               \
-    }                                                                                               \
+#define EXPECT_NEAR(actual, expected, eps)                                                                                            \
+  do {                                                                                                                                \
+    const double diff_val = std::fabs(static_cast<double>(actual) - static_cast<double>(expected));                                   \
+    if (diff_val > static_cast<double>(eps)) {                                                                                        \
+      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_NEAR failed: " #actual " ~= " #expected << " (diff=" << diff_val << ")\n"; \
+      ++hyperion_state.failed_checks;                                                                                                 \
+    }                                                                                                                                 \
   } while (false)

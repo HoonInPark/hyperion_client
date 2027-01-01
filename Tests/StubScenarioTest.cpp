@@ -47,6 +47,4 @@ HYPERION_TEST(AsymmetricMultiplayerScenarioNarratesCaptureAndThermal) {
   EXPECT_TRUE(log.find("생체인증 무기 영구 벽돌화") != std::string::npos);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

@@ -19,7 +19,9 @@ class HYPERIONUNREAL_API AHyperionPlayerController : public APlayerController {
   virtual void PlayerTick(float DeltaTime) override;
 
   UFUNCTION(Exec)
-  void HyperionConnect(const FString& Host, int32 TcpBindNumber, int32 UdpBindNumber);
+  void HyperionConnect(const FString& Host,
+                       int32          TcpBindNumber,
+                       int32          UdpBindNumber);
 
   UFUNCTION(Exec)
   void HyperionDisconnect();
@@ -28,52 +30,84 @@ class HYPERIONUNREAL_API AHyperionPlayerController : public APlayerController {
   void HyperionToggleDebug();
 
  protected:
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> MoveAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> LookAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> JumpOrThrustUpAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> CrouchOrThrustDownAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> RollAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> SprintOrBoostAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> StabilizeAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> FireAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> LaserChargeAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> ReloadWeaponAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> ReloadThrusterAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> ThrowGrenadeAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> InteractAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> ToggleShroudAction;
 
-  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hyperion|Input")
+  UPROPERTY(EditDefaultsOnly,
+            BlueprintReadOnly,
+            Category = "Hyperion|Input")
   TObjectPtr<UInputAction> ToggleThermalAction;
 
  private:

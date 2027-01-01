@@ -10,13 +10,12 @@ namespace hyperion::stub {
 
 namespace {
 
-auto MakeGravity(
-    domain::EnvironmentRegionKind region,
-    domain::GravityFieldMode      mode,
-    domain::GravityCause          cause,
-    domain::Vec3                  accel_cm_s2,
-    domain::MilliG                gravity_mg,
-    domain::Milliseconds          transition_remaining_ms = 0) -> domain::GlobalGravityState {
+auto MakeGravity(domain::EnvironmentRegionKind region,
+                 domain::GravityFieldMode      mode,
+                 domain::GravityCause          cause,
+                 domain::Vec3                  accel_cm_s2,
+                 domain::MilliG                gravity_mg,
+                 domain::Milliseconds          transition_remaining_ms = 0) -> domain::GlobalGravityState {
   domain::GlobalGravityState state{};
   state.region                   = region;
   state.mode                     = mode;
@@ -74,37 +73,28 @@ auto StubScenarioRunner::RunDefaultScenario() -> StubScenarioSummary {
     }
   };
 
-  const domain::GlobalGravityState starship_normal = MakeGravity(
-      domain::EnvironmentRegionKind::Starship,
-      domain::GravityFieldMode::Normal,
-      domain::GravityCause::StarshipGenerator,
-      domain::Vec3{0.0f, 0.0f, -981.0f},
-      domain::kEarthStandardGravityMg);
-  const domain::GlobalGravityState starship_warning = MakeGravity(
-      domain::EnvironmentRegionKind::Starship,
-      domain::GravityFieldMode::TransitioningToZeroG,
-      domain::GravityCause::StarshipGeneratorOffline,
-      domain::Vec3{0.0f, 0.0f, -350.0f},
-      350,
-      200);
-  const domain::GlobalGravityState starship_zero_g = MakeGravity(
-      domain::EnvironmentRegionKind::Starship,
-      domain::GravityFieldMode::ZeroGravity,
-      domain::GravityCause::StarshipGeneratorOffline,
-      domain::Vec3{0.0f, 0.0f, 0.0f},
-      domain::kZeroGravityMg);
-  const domain::GlobalGravityState elevator_zero_g = MakeGravity(
-      domain::EnvironmentRegionKind::EarthCoreElevator,
-      domain::GravityFieldMode::ZeroGravity,
-      domain::GravityCause::EarthCoreElevatorTransit,
-      domain::Vec3{0.0f, 0.0f, 0.0f},
-      domain::kZeroGravityMg);
-  const domain::GlobalGravityState colony_normal = MakeGravity(
-      domain::EnvironmentRegionKind::ColonyPlanet,
-      domain::GravityFieldMode::Normal,
-      domain::GravityCause::PlanetaryDefault,
-      domain::Vec3{0.0f, 0.0f, -372.8f},
-      domain::kDefaultColonyGravityMg);
+  const domain::GlobalGravityState starship_normal = MakeGravity(domain::EnvironmentRegionKind::Starship,
+                                                                 domain::GravityFieldMode::Normal,
+                                                                 domain::GravityCause::StarshipGenerator,
+                                                                 domain::Vec3{0.0f, 0.0f, -981.0f},
+                                                                 domain::kEarthStandardGravityMg);
+  const domain::GlobalGravityState starship_warning =
+      MakeGravity(domain::EnvironmentRegionKind::Starship, domain::GravityFieldMode::TransitioningToZeroG, domain::GravityCause::StarshipGeneratorOffline, domain::Vec3{0.0f, 0.0f, -350.0f}, 350, 200);
+  const domain::GlobalGravityState starship_zero_g = MakeGravity(domain::EnvironmentRegionKind::Starship,
+                                                                 domain::GravityFieldMode::ZeroGravity,
+                                                                 domain::GravityCause::StarshipGeneratorOffline,
+                                                                 domain::Vec3{0.0f, 0.0f, 0.0f},
+                                                                 domain::kZeroGravityMg);
+  const domain::GlobalGravityState elevator_zero_g = MakeGravity(domain::EnvironmentRegionKind::EarthCoreElevator,
+                                                                 domain::GravityFieldMode::ZeroGravity,
+                                                                 domain::GravityCause::EarthCoreElevatorTransit,
+                                                                 domain::Vec3{0.0f, 0.0f, 0.0f},
+                                                                 domain::kZeroGravityMg);
+  const domain::GlobalGravityState colony_normal   = MakeGravity(domain::EnvironmentRegionKind::ColonyPlanet,
+                                                                 domain::GravityFieldMode::Normal,
+                                                                 domain::GravityCause::PlanetaryDefault,
+                                                                 domain::Vec3{0.0f, 0.0f, -372.8f},
+                                                                 domain::kDefaultColonyGravityMg);
 
   sink->LogStageBanner("Stage 1: 우주선 정상 중력 교전 & 반중력 수류탄 엄폐 해제");
   record_ingest(server->BuildCurrentSnapshot());
@@ -135,8 +125,7 @@ auto StubScenarioRunner::RunDefaultScenario() -> StubScenarioSummary {
   record_view_at(500);
 
   record_submit(thrust_input, 510);
-  const domain::WorldSnapshot stale_tick6 =
-      server->StepAuthoritativeTick(100, ScenarioEnvironmentDirective{starship_zero_g, false});
+  const domain::WorldSnapshot stale_tick6 = server->StepAuthoritativeTick(100, ScenarioEnvironmentDirective{starship_zero_g, false});
   record_ingest(stale_tick6);
 
   sink->LogStageBanner("Stage 3: 추진체 연료 고갈 관성 표류 & 카트리지 재장전 중복 차단");
@@ -162,12 +151,8 @@ auto StubScenarioRunner::RunDefaultScenario() -> StubScenarioSummary {
 
   summary.domain_events_logged = sink->GetEventCount();
   out_ << "\n=== 시나리오 요약 ===\n"
-       << "ticks_ingested=" << summary.ticks_ingested
-       << " commands_sent=" << summary.commands_sent
-       << " duplicate_actions_blocked=" << summary.duplicate_actions_blocked
-       << " stale_snapshots_ignored=" << summary.stale_snapshots_ignored
-       << " domain_events_logged=" << summary.domain_events_logged
-       << " render_views_built=" << summary.render_views_built << '\n';
+       << "ticks_ingested=" << summary.ticks_ingested << " commands_sent=" << summary.commands_sent << " duplicate_actions_blocked=" << summary.duplicate_actions_blocked
+       << " stale_snapshots_ignored=" << summary.stale_snapshots_ignored << " domain_events_logged=" << summary.domain_events_logged << " render_views_built=" << summary.render_views_built << '\n';
   return summary;
 }
 
@@ -339,9 +324,7 @@ auto StubScenarioRunner::RunAsymmetricMultiplayerScenario() -> StubScenarioSumma
 
   summary.domain_events_logged = sink->GetEventCount();
   out_ << "\n=== 비대칭 시나리오 요약 ===\n"
-       << "ticks_ingested=" << summary.ticks_ingested
-       << " commands_sent=" << summary.commands_sent
-       << " domain_events_logged=" << summary.domain_events_logged
+       << "ticks_ingested=" << summary.ticks_ingested << " commands_sent=" << summary.commands_sent << " domain_events_logged=" << summary.domain_events_logged
        << " render_views_built=" << summary.render_views_built << '\n';
   return summary;
 }

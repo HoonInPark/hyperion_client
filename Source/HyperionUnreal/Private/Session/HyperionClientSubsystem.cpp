@@ -13,11 +13,7 @@ void UHyperionClientSubsystem::Initialize(FSubsystemCollectionBase& Collection) 
 
   SocketClient  = std::make_shared<hyperion::network::HyperionSocketClient>();
   EventSink     = std::make_shared<FHyperionUnrealEventSink>();
-  DomainSession = std::make_unique<hyperion::domain::ClientDomainSession>(
-      hyperion::domain::kInvalidEntityId,
-      hyperion::domain::ClientSessionConfig{},
-      SocketClient,
-      EventSink);
+  DomainSession = std::make_unique<hyperion::domain::ClientDomainSession>(hyperion::domain::kInvalidEntityId, hyperion::domain::ClientSessionConfig{}, SocketClient, EventSink);
 
   SessionElapsedMs = 0;
   LastServerTimeMs = 0;
@@ -52,14 +48,13 @@ bool UHyperionClientSubsystem::ConnectToServer(const FHyperionConnectionSettings
 
   const hyperion::network::HandshakeOutcome Outcome = SocketClient->ConnectAndHandshake(NetConfig);
   if (Outcome.status != hyperion::network::HandshakeStatus::Accepted) {
-    UE_LOG(
-        LogHyperionUnreal,
-        Warning,
-        TEXT("Hyperion handshake rejected status=%d host=%s tcp=%d udp=%d"),
-        static_cast<int32>(Outcome.status),
-        *Settings.ServerHost,
-        Settings.TcpBindNumber,
-        Settings.UdpBindNumber);
+    UE_LOG(LogHyperionUnreal,
+           Warning,
+           TEXT("Hyperion handshake rejected status=%d host=%s tcp=%d udp=%d"),
+           static_cast<int32>(Outcome.status),
+           *Settings.ServerHost,
+           Settings.TcpBindNumber,
+           Settings.UdpBindNumber);
     SetConnectionStateAndBroadcast(hyperion::domain::SessionConnectionState::Disconnected);
     return false;
   }
@@ -70,13 +65,12 @@ bool UHyperionClientSubsystem::ConnectToServer(const FHyperionConnectionSettings
   SessionElapsedMs = 0;
   SetConnectionStateAndBroadcast(hyperion::domain::SessionConnectionState::InMatch);
 
-  UE_LOG(
-      LogHyperionUnreal,
-      Log,
-      TEXT("Hyperion handshake accepted actor=%llu team=%u sector=%llu"),
-      static_cast<unsigned long long>(Outcome.assigned_actor_id),
-      Outcome.assigned_team_id,
-      static_cast<unsigned long long>(Outcome.initial_sector_id));
+  UE_LOG(LogHyperionUnreal,
+         Log,
+         TEXT("Hyperion handshake accepted actor=%llu team=%u sector=%llu"),
+         static_cast<unsigned long long>(Outcome.assigned_actor_id),
+         Outcome.assigned_team_id,
+         static_cast<unsigned long long>(Outcome.initial_sector_id));
   return true;
 }
 
@@ -89,33 +83,22 @@ void UHyperionClientSubsystem::DisconnectFromServer() {
   SetConnectionStateAndBroadcast(hyperion::domain::SessionConnectionState::Disconnected);
 }
 
-bool UHyperionClientSubsystem::IsConnectedToServer() const {
-  return SocketClient && SocketClient->IsConnected();
-}
+bool UHyperionClientSubsystem::IsConnectedToServer() const { return SocketClient && SocketClient->IsConnected(); }
 
-FHyperionWorldHudState UHyperionClientSubsystem::GetLatestHudState() const {
-  return LatestHudState;
-}
+FHyperionWorldHudState UHyperionClientSubsystem::GetLatestHudState() const { return LatestHudState; }
 
-TArray<FHyperionDomainEventNotice> UHyperionClientSubsystem::GetRecentEventNotices() const {
-  return RecentEventNotices;
-}
+TArray<FHyperionDomainEventNotice> UHyperionClientSubsystem::GetRecentEventNotices() const { return RecentEventNotices; }
 
-void UHyperionClientSubsystem::SetDebugDrawEnabled(bool bEnabled) {
-  bDebugDrawEnabled = bEnabled;
-}
+void UHyperionClientSubsystem::SetDebugDrawEnabled(bool bEnabled) { bDebugDrawEnabled = bEnabled; }
 
-bool UHyperionClientSubsystem::IsDebugDrawEnabled() const {
-  return bDebugDrawEnabled;
-}
+bool UHyperionClientSubsystem::IsDebugDrawEnabled() const { return bDebugDrawEnabled; }
 
 void UHyperionClientSubsystem::TickSession(float DeltaSeconds) {
   if (!DomainSession || !SocketClient) {
     return;
   }
 
-  const hyperion::domain::Milliseconds DeltaMs =
-      static_cast<hyperion::domain::Milliseconds>(FMath::Max(0, FMath::RoundToInt(DeltaSeconds * 1000.0f)));
+  const hyperion::domain::Milliseconds DeltaMs = static_cast<hyperion::domain::Milliseconds>(FMath::Max(0, FMath::RoundToInt(DeltaSeconds * 1000.0f)));
   SessionElapsedMs += DeltaMs;
 
   if (SocketClient->IsConnected()) {
@@ -135,11 +118,7 @@ void UHyperionClientSubsystem::TickSession(float DeltaSeconds) {
   DomainSession->TickClient(DeltaMs, TickTimeMs);
 
   if (const std::optional<hyperion::domain::WorldRenderView> View = DomainSession->BuildRenderView()) {
-    LatestHudState = FHyperionTypeAdapter::ToWorldHudState(
-        *View,
-        DomainSession->GetConnectionState(),
-        DomainSession->GetLatestAuthoritativeTick(),
-        DomainSession->GetLocalPlayerId());
+    LatestHudState = FHyperionTypeAdapter::ToWorldHudState(*View, DomainSession->GetConnectionState(), DomainSession->GetLatestAuthoritativeTick(), DomainSession->GetLocalPlayerId());
   } else {
     LatestHudState.ConnectionState   = FHyperionTypeAdapter::ToConnectionState(DomainSession->GetConnectionState());
     LatestHudState.AuthoritativeTick = static_cast<int64>(DomainSession->GetLatestAuthoritativeTick());
@@ -149,10 +128,9 @@ void UHyperionClientSubsystem::TickSession(float DeltaSeconds) {
   FlushEventNotices();
 }
 
-hyperion::domain::CommandSubmissionResult UHyperionClientSubsystem::SubmitLocalPlayerInput(
-    const hyperion::domain::RawPlayerInput& RawInput,
-    const FRotator&                         LookRotator,
-    const FQuat&                            Orientation) {
+hyperion::domain::CommandSubmissionResult UHyperionClientSubsystem::SubmitLocalPlayerInput(const hyperion::domain::RawPlayerInput& RawInput,
+                                                                                           const FRotator&                         LookRotator,
+                                                                                           const FQuat&                            Orientation) {
   if (!DomainSession) {
     return hyperion::domain::CommandSubmissionResult{};
   }
@@ -180,9 +158,7 @@ hyperion::domain::EntityId UHyperionClientSubsystem::GetLocalPlayerEntityId() co
   return DomainSession->GetLocalPlayerId();
 }
 
-hyperion::domain::Milliseconds UHyperionClientSubsystem::GetLastServerTimeMs() const {
-  return LastServerTimeMs;
-}
+hyperion::domain::Milliseconds UHyperionClientSubsystem::GetLastServerTimeMs() const { return LastServerTimeMs; }
 
 void UHyperionClientSubsystem::SetConnectionStateAndBroadcast(hyperion::domain::SessionConnectionState NewState) {
   if (DomainSession) {

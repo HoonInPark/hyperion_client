@@ -3,7 +3,9 @@
 #include "CoreMinimal.h"
 #include "Modules/ModuleInterface.h"
 
-DECLARE_LOG_CATEGORY_EXTERN(LogHyperionUnreal, Log, All);
+DECLARE_LOG_CATEGORY_EXTERN(LogHyperionUnreal,
+                            Log,
+                            All);
 
 class FHyperionUnrealModule final : public IModuleInterface {
  public:

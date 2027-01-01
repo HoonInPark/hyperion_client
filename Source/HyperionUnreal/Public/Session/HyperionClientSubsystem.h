@@ -16,15 +16,13 @@ class HyperionSocketClient;
 
 class FHyperionUnrealEventSink;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
-    FOnHyperionConnectionStateChanged,
-    EHyperionConnectionState,
-    NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHyperionConnectionStateChanged,
+                                            EHyperionConnectionState,
+                                            NewState);
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
-    FOnHyperionDomainEventReceived,
-    const FHyperionDomainEventNotice&,
-    Notice);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHyperionDomainEventReceived,
+                                            const FHyperionDomainEventNotice&,
+                                            Notice);
 
 UCLASS()
 class HYPERIONUNREAL_API UHyperionClientSubsystem final : public UGameInstanceSubsystem {
@@ -34,39 +32,47 @@ class HYPERIONUNREAL_API UHyperionClientSubsystem final : public UGameInstanceSu
   virtual void Initialize(FSubsystemCollectionBase& Collection) override;
   virtual void Deinitialize() override;
 
-  UFUNCTION(BlueprintCallable, Category = "Hyperion|Session")
+  UFUNCTION(BlueprintCallable,
+            Category = "Hyperion|Session")
   bool ConnectToServer(const FHyperionConnectionSettings& Settings);
 
-  UFUNCTION(BlueprintCallable, Category = "Hyperion|Session")
+  UFUNCTION(BlueprintCallable,
+            Category = "Hyperion|Session")
   void DisconnectFromServer();
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|Session")
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|Session")
   bool IsConnectedToServer() const;
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|Session")
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|Session")
   FHyperionWorldHudState GetLatestHudState() const;
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|Session")
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|Session")
   TArray<FHyperionDomainEventNotice> GetRecentEventNotices() const;
 
-  UFUNCTION(BlueprintCallable, Category = "Hyperion|Debug")
+  UFUNCTION(BlueprintCallable,
+            Category = "Hyperion|Debug")
   void SetDebugDrawEnabled(bool bEnabled);
 
-  UFUNCTION(BlueprintPure, Category = "Hyperion|Debug")
+  UFUNCTION(BlueprintPure,
+            Category = "Hyperion|Debug")
   bool IsDebugDrawEnabled() const;
 
-  UPROPERTY(BlueprintAssignable, Category = "Hyperion|Events")
+  UPROPERTY(BlueprintAssignable,
+            Category = "Hyperion|Events")
   FOnHyperionConnectionStateChanged OnConnectionStateChanged;
 
-  UPROPERTY(BlueprintAssignable, Category = "Hyperion|Events")
+  UPROPERTY(BlueprintAssignable,
+            Category = "Hyperion|Events")
   FOnHyperionDomainEventReceived OnDomainEventReceived;
 
   void TickSession(float DeltaSeconds);
 
-  hyperion::domain::CommandSubmissionResult SubmitLocalPlayerInput(
-      const hyperion::domain::RawPlayerInput& RawInput,
-      const FRotator&                         LookRotator,
-      const FQuat&                            Orientation);
+  hyperion::domain::CommandSubmissionResult SubmitLocalPlayerInput(const hyperion::domain::RawPlayerInput& RawInput,
+                                                                   const FRotator&                         LookRotator,
+                                                                   const FQuat&                            Orientation);
 
   std::optional<hyperion::domain::WorldRenderView> GetLatestRenderView() const;
   hyperion::domain::EntityId                       GetLocalPlayerEntityId() const;

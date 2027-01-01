@@ -12,11 +12,7 @@ HYPERION_TEST(ProtocolMetadataAndTcpFramingRoundTrip) {
   EXPECT_EQ(ClientWireCodec::ExpectedProtocolVersion(), "1.0.0");
   EXPECT_EQ(ClientWireCodec::ExpectedSchemaSha256().size(), 64ULL);
 
-  const std::vector<std::uint8_t> req = ClientWireCodec::EncodeHandshakeRequest(
-      ClientWireCodec::ExpectedProtocolVersion(),
-      ClientWireCodec::ExpectedSchemaSha256(),
-      "codec_test",
-      12345);
+  const std::vector<std::uint8_t> req = ClientWireCodec::EncodeHandshakeRequest(ClientWireCodec::ExpectedProtocolVersion(), ClientWireCodec::ExpectedSchemaSha256(), "codec_test", 12345);
   EXPECT_TRUE(!req.empty());
 
   const std::vector<std::uint8_t> framed = ClientWireCodec::FrameTcpPacket(req);
@@ -68,6 +64,4 @@ HYPERION_TEST(ClientInputEncodingAndCorruptBufferRejection) {
   EXPECT_TRUE(bad_frame.empty());
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

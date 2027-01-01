@@ -325,142 +325,101 @@ auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
 
   switch (event.kind) {
     case domain::DomainEventKind::GravityModeChanged:
-      out_ << "중력 상태 변화: " << RegionLabel(event.environment_region) << " | "
-           << GravityModeLabel(event.previous_gravity_mode) << " -> "
-           << GravityModeLabel(event.current_gravity_mode) << " (원인: "
-           << GravityCauseLabel(event.gravity_cause) << ", " << event.gravity_mg << "mG)\n";
+      out_ << "중력 상태 변화: " << RegionLabel(event.environment_region) << " | " << GravityModeLabel(event.previous_gravity_mode) << " -> " << GravityModeLabel(event.current_gravity_mode)
+           << " (원인: " << GravityCauseLabel(event.gravity_cause) << ", " << event.gravity_mg << "mG)\n";
       return;
     case domain::DomainEventKind::GravityTransitionWarning:
-      out_ << "중력 전환 경고: sector=" << event.sector_id
-           << " upcoming=" << event.gravity_mg << "mG"
+      out_ << "중력 전환 경고: sector=" << event.sector_id << " upcoming=" << event.gravity_mg << "mG"
            << " remaining=" << event.duration_ms << "ms\n";
       return;
     case domain::DomainEventKind::ControlModeChanged:
-      out_ << "조작 모드 전환(플레이어 #" << event.entity_id << "): "
-           << ControlModeLabel(event.previous_control_mode) << " -> "
-           << ControlModeLabel(event.current_control_mode) << " (원인: "
-           << GravityCauseLabel(event.gravity_cause) << ")\n";
+      out_ << "조작 모드 전환(플레이어 #" << event.entity_id << "): " << ControlModeLabel(event.previous_control_mode) << " -> " << ControlModeLabel(event.current_control_mode)
+           << " (원인: " << GravityCauseLabel(event.gravity_cause) << ")\n";
       return;
     case domain::DomainEventKind::ThrusterStatusChanged:
-      out_ << "추진체 상태 변화(플레이어 #" << event.entity_id << "): "
-           << ThrusterStatusLabel(event.previous_thruster_status) << " -> "
-           << ThrusterStatusLabel(event.current_thruster_status) << '\n';
+      out_ << "추진체 상태 변화(플레이어 #" << event.entity_id << "): " << ThrusterStatusLabel(event.previous_thruster_status) << " -> " << ThrusterStatusLabel(event.current_thruster_status) << '\n';
       return;
     case domain::DomainEventKind::AntiGravityGrenadeThrown:
-      out_ << "반중력 수류탄 투척: grenade=" << event.volume_id
-           << " (시전자 #" << event.entity_id << ", 잔탄=" << event.value_a << ")\n";
+      out_ << "반중력 수류탄 투척: grenade=" << event.volume_id << " (시전자 #" << event.entity_id << ", 잔탄=" << event.value_a << ")\n";
       return;
     case domain::DomainEventKind::AntiGravityVolumeSpawned:
-      out_ << "반중력 볼륨 생성: volume=" << event.volume_id
-           << " (시전자 #" << event.entity_id << ", " << event.gravity_mg << "mG)\n";
+      out_ << "반중력 볼륨 생성: volume=" << event.volume_id << " (시전자 #" << event.entity_id << ", " << event.gravity_mg << "mG)\n";
       return;
     case domain::DomainEventKind::AntiGravityVolumeExpired:
-      out_ << "반중력 볼륨 소멸: volume=" << event.volume_id
-           << " (시전자 #" << event.entity_id << ")\n";
+      out_ << "반중력 볼륨 소멸: volume=" << event.volume_id << " (시전자 #" << event.entity_id << ")\n";
       return;
     case domain::DomainEventKind::EntityCoverFlushed:
-      out_ << "엄폐 해제 감지: 적/대상 #" << event.entity_id
-           << "이(가) 반중력장에 의해 엄폐물 위로 떠올라 노출됨\n";
+      out_ << "엄폐 해제 감지: 적/대상 #" << event.entity_id << "이(가) 반중력장에 의해 엄폐물 위로 떠올라 노출됨\n";
       return;
     case domain::DomainEventKind::WeaponFired:
-      out_ << "무기 발사: 사수 #" << event.entity_id
-           << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
+      out_ << "무기 발사: 사수 #" << event.entity_id << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
       return;
     case domain::DomainEventKind::WeaponReloadStarted:
       out_ << "무기 재장전 시작: #" << event.entity_id << " (" << event.duration_ms << "ms)\n";
       return;
     case domain::DomainEventKind::WeaponReloadCompleted:
-      out_ << "무기 재장전 완료: #" << event.entity_id
-           << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
+      out_ << "무기 재장전 완료: #" << event.entity_id << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
       return;
     case domain::DomainEventKind::WeaponProjectileLaunched:
-      out_ << "무기 투사체 발사: projectile=" << event.volume_id
-           << " 사수 #" << event.entity_id << '\n';
+      out_ << "무기 투사체 발사: projectile=" << event.volume_id << " 사수 #" << event.entity_id << '\n';
       return;
     case domain::DomainEventKind::WeaponProjectileExpired:
       out_ << "무기 투사체 만료: projectile=" << event.volume_id << '\n';
       return;
     case domain::DomainEventKind::ShotResolved:
-      out_ << "사격 판정: 사수 #" << event.entity_id
-           << " -> 대상 #" << event.secondary_entity_id
-           << " damage=" << event.value_a << '\n';
+      out_ << "사격 판정: 사수 #" << event.entity_id << " -> 대상 #" << event.secondary_entity_id << " damage=" << event.value_a << '\n';
       return;
     case domain::DomainEventKind::CombatantDamaged:
-      out_ << "전투원 피격: #" << event.secondary_entity_id
-           << " shield_dmg=" << event.value_a
-           << " hp_dmg=" << event.value_b
-           << " 남은체력=" << event.value_c << '\n';
+      out_ << "전투원 피격: #" << event.secondary_entity_id << " shield_dmg=" << event.value_a << " hp_dmg=" << event.value_b << " 남은체력=" << event.value_c << '\n';
       return;
     case domain::DomainEventKind::CombatantEliminated:
-      out_ << "전투원 처치: killer=#" << event.entity_id
-           << " victim=#" << event.secondary_entity_id << '\n';
+      out_ << "전투원 처치: killer=#" << event.entity_id << " victim=#" << event.secondary_entity_id << '\n';
       return;
     case domain::DomainEventKind::CombatantDownedDbno:
-      out_ << "DBNO 빈사 제압: 병사 #" << event.entity_id
-           << "이(가) 엎드린 상태로 전환됨 (생체인증 활성 유지·생포 가능)\n";
+      out_ << "DBNO 빈사 제압: 병사 #" << event.entity_id << "이(가) 엎드린 상태로 전환됨 (생체인증 활성 유지·생포 가능)\n";
       return;
     case domain::DomainEventKind::CombatantCaptured:
-      out_ << "생포·테더 연결: 연합군 #" << event.entity_id
-           << " <- 반란군 해커 #" << event.secondary_entity_id << " (생체인증 추출 시작)\n";
+      out_ << "생포·테더 연결: 연합군 #" << event.entity_id << " <- 반란군 해커 #" << event.secondary_entity_id << " (생체인증 추출 시작)\n";
       return;
     case domain::DomainEventKind::BiometricWeaponUnlocked:
-      out_ << "생체인증 해제 완료(노획 가능): weapon=" << event.volume_id
-           << " " << WeaponCategoryLabel(event.weapon_category)
-           << " (원소유자 #" << event.entity_id << ")\n";
+      out_ << "생체인증 해제 완료(노획 가능): weapon=" << event.volume_id << " " << WeaponCategoryLabel(event.weapon_category) << " (원소유자 #" << event.entity_id << ")\n";
       return;
     case domain::DomainEventKind::BiometricWeaponBricked:
-      out_ << "생체인증 무기 영구 벽돌화(파밍 불가): weapon=" << event.volume_id
-           << " " << WeaponCategoryLabel(event.weapon_category)
-           << " (소유자 #" << event.entity_id << " 사망)\n";
+      out_ << "생체인증 무기 영구 벽돌화(파밍 불가): weapon=" << event.volume_id << " " << WeaponCategoryLabel(event.weapon_category) << " (소유자 #" << event.entity_id << " 사망)\n";
       return;
     case domain::DomainEventKind::FriendlyFireDenialKill:
-      out_ << "아군 사살(Denial Kill): 사수 #" << event.entity_id
-           << " -> 생포/빈사 동료 #" << event.secondary_entity_id << " (무기 유출 차단)\n";
+      out_ << "아군 사살(Denial Kill): 사수 #" << event.entity_id << " -> 생포/빈사 동료 #" << event.secondary_entity_id << " (무기 유출 차단)\n";
       return;
     case domain::DomainEventKind::AllyRescued:
-      out_ << "동료 구출 완료: 병사 #" << event.entity_id
-           << " (구출자 #" << event.secondary_entity_id << ")\n";
+      out_ << "동료 구출 완료: 병사 #" << event.entity_id << " (구출자 #" << event.secondary_entity_id << ")\n";
       return;
     case domain::DomainEventKind::LaserChargeTierChanged:
-      out_ << "HELIOS-9 차징 단계 변화(#" << event.entity_id << "): "
-           << ChargeTierLabel(event.laser_charge_tier) << '\n';
+      out_ << "HELIOS-9 차징 단계 변화(#" << event.entity_id << "): " << ChargeTierLabel(event.laser_charge_tier) << '\n';
       return;
     case domain::DomainEventKind::OpticalShroudChanged:
-      out_ << "광학 차폐 위장천 상태 변화(#" << event.entity_id << "): "
-           << ShroudLabel(event.optical_shroud_state) << '\n';
+      out_ << "광학 차폐 위장천 상태 변화(#" << event.entity_id << "): " << ShroudLabel(event.optical_shroud_state) << '\n';
       return;
     case domain::DomainEventKind::ThermalSpikeDetected:
-      out_ << "열화상 이상 열원 탐지: 관측자 #" << event.entity_id
-           << " -> 표적 #" << event.secondary_entity_id
-           << " [" << ThermalBandLabel(event.thermal_detection_band)
-           << ", 거리=" << event.value_a << "cm]\n";
+      out_ << "열화상 이상 열원 탐지: 관측자 #" << event.entity_id << " -> 표적 #" << event.secondary_entity_id << " [" << ThermalBandLabel(event.thermal_detection_band) << ", 거리=" << event.value_a
+           << "cm]\n";
       return;
     case domain::DomainEventKind::CommandAcknowledged:
-      out_ << "서버 명령 승인(ACK): seq=" << event.input_sequence << " | "
-           << ActionKindLabel(event.action_kind) << '\n';
+      out_ << "서버 명령 승인(ACK): seq=" << event.input_sequence << " | " << ActionKindLabel(event.action_kind) << '\n';
       return;
     case domain::DomainEventKind::CommandRejected:
-      out_ << "서버 명령 거부: seq=" << event.input_sequence << " | "
-           << ActionKindLabel(event.action_kind) << " (사유: "
-           << RejectionLabel(event.rejection_reason) << ")\n";
+      out_ << "서버 명령 거부: seq=" << event.input_sequence << " | " << ActionKindLabel(event.action_kind) << " (사유: " << RejectionLabel(event.rejection_reason) << ")\n";
       return;
     case domain::DomainEventKind::CommandTimedOut:
-      out_ << "명령 응답 시간 초과: seq=" << event.input_sequence << " | "
-           << ActionKindLabel(event.action_kind) << '\n';
+      out_ << "명령 응답 시간 초과: seq=" << event.input_sequence << " | " << ActionKindLabel(event.action_kind) << '\n';
       return;
   }
 }
 
-auto StubLogSink::LogStageBanner(std::string_view stage_title) -> void {
-  out_ << "\n=== " << stage_title << " ===\n";
-}
+auto StubLogSink::LogStageBanner(std::string_view stage_title) -> void { out_ << "\n=== " << stage_title << " ===\n"; }
 
-auto StubLogSink::LogSnapshotIngested(
-    const domain::WorldSnapshot& snapshot,
-    domain::SnapshotIngestResult result) -> void {
-  out_ << "[SNAPSHOT tick=" << snapshot.server_tick
-       << " t=" << snapshot.server_time_ms << "ms] "
-       << RegionLabel(snapshot.global_gravity.region) << " | "
+auto StubLogSink::LogSnapshotIngested(const domain::WorldSnapshot& snapshot,
+                                      domain::SnapshotIngestResult result) -> void {
+  out_ << "[SNAPSHOT tick=" << snapshot.server_tick << " t=" << snapshot.server_time_ms << "ms] " << RegionLabel(snapshot.global_gravity.region) << " | "
        << GravityModeLabel(snapshot.global_gravity.mode) << " | ";
 
   if (result == domain::SnapshotIngestResult::IgnoredStale) {
@@ -468,8 +427,7 @@ auto StubLogSink::LogSnapshotIngested(
     return;
   }
 
-  out_ << "반영 완료(Accepted), 플레이어 " << snapshot.players.size()
-       << "명, 볼륨 " << snapshot.anti_gravity_volumes.size() << "개\n";
+  out_ << "반영 완료(Accepted), 플레이어 " << snapshot.players.size() << "명, 볼륨 " << snapshot.anti_gravity_volumes.size() << "개\n";
 }
 
 auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& result) -> void {
@@ -480,10 +438,7 @@ auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& re
   }
 
   const domain::PlayerCommand& cmd = result.dispatched_command.value();
-  out_ << " seq=" << cmd.sequence
-       << " ack_tick=" << cmd.ack_server_tick
-       << " mode=" << ControlModeLabel(cmd.expected_control_mode)
-       << " cap=" << CapabilityLabel(cmd.movement.capability);
+  out_ << " seq=" << cmd.sequence << " ack_tick=" << cmd.ack_server_tick << " mode=" << ControlModeLabel(cmd.expected_control_mode) << " cap=" << CapabilityLabel(cmd.movement.capability);
 
   if (cmd.fire_requested) {
     out_ << " [사격]";
@@ -535,38 +490,25 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
   const auto saved_precision = out_.precision();
   out_ << std::fixed << std::setprecision(2);
 
-  out_ << "[RENDER ticks=" << view.from_tick << "->" << view.to_tick
-       << " t=" << view.render_time_ms << "ms alpha=" << view.interpolation_alpha << "] "
-       << RegionLabel(view.global_gravity.region)
-       << " | 목표=" << RegionLabel(view.match_objective.rebel_final_destination)
-       << " 진격=" << view.match_objective.rebel_advance_progress_permille << "/1000"
-       << " 보전=" << view.match_objective.coalition_assets_preserved
-       << " 탈취=" << view.match_objective.coalition_assets_extracted
-       << " 벽돌=" << view.match_objective.coalition_assets_bricked
-       << " | 시점(yaw=" << view.local_look_angles.yaw_deg
-       << ", pitch=" << view.local_look_angles.pitch_deg << ")\n";
+  out_ << "[RENDER ticks=" << view.from_tick << "->" << view.to_tick << " t=" << view.render_time_ms << "ms alpha=" << view.interpolation_alpha << "] " << RegionLabel(view.global_gravity.region)
+       << " | 목표=" << RegionLabel(view.match_objective.rebel_final_destination) << " 진격=" << view.match_objective.rebel_advance_progress_permille << "/1000"
+       << " 보전=" << view.match_objective.coalition_assets_preserved << " 탈취=" << view.match_objective.coalition_assets_extracted << " 벽돌=" << view.match_objective.coalition_assets_bricked
+       << " | 시점(yaw=" << view.local_look_angles.yaw_deg << ", pitch=" << view.local_look_angles.pitch_deg << ")\n";
 
   if (view.local_player.has_value()) {
     const domain::PlayerRenderView& local = view.local_player.value();
-    out_ << "  로컬 플레이어 #" << local.entity_id
-         << " pos_cm=(" << local.pose.position_cm.x << ", " << local.pose.position_cm.y << ", " << local.pose.position_cm.z << ")"
-         << " hp=" << local.health << "/" << local.max_health
-         << " mode=" << ControlModeLabel(local.control_mode)
-         << " 연료=" << local.thruster.continuous_fuel_units << "/" << local.thruster.max_fuel_units
-         << " 카트리지=" << local.thruster.reserve_cartridges
-         << " HUD=" << HudAlertLabel(local.thruster_alert) << '\n';
+    out_ << "  로컬 플레이어 #" << local.entity_id << " pos_cm=(" << local.pose.position_cm.x << ", " << local.pose.position_cm.y << ", " << local.pose.position_cm.z << ")"
+         << " hp=" << local.health << "/" << local.max_health << " mode=" << ControlModeLabel(local.control_mode) << " 연료=" << local.thruster.continuous_fuel_units << "/"
+         << local.thruster.max_fuel_units << " 카트리지=" << local.thruster.reserve_cartridges << " HUD=" << HudAlertLabel(local.thruster_alert) << '\n';
   }
 
   for (const domain::PlayerRenderView& player : view.players) {
     if (player.entity_id == (view.local_player.has_value() ? view.local_player->entity_id : domain::kInvalidEntityId)) {
       continue;
     }
-    out_ << "  원격 대상 #" << player.entity_id
-         << " life=" << LifecycleLabel(player.lifecycle)
-         << " pos_cm=(" << player.pose.position_cm.x << ", " << player.pose.position_cm.y << ", " << player.pose.position_cm.z << ")"
-         << " hp=" << player.health << "/" << player.max_health
-         << " cover=" << CoverStateLabel(player.cover_state)
-         << " glow=" << GlowLabel(player.suit_glow_level)
+    out_ << "  원격 대상 #" << player.entity_id << " life=" << LifecycleLabel(player.lifecycle) << " pos_cm=(" << player.pose.position_cm.x << ", " << player.pose.position_cm.y << ", "
+         << player.pose.position_cm.z << ")"
+         << " hp=" << player.health << "/" << player.max_health << " cover=" << CoverStateLabel(player.cover_state) << " glow=" << GlowLabel(player.suit_glow_level)
          << " thermal=" << ThermalBandLabel(player.thermal_detection_by_local_observer) << '\n';
   }
 
@@ -574,8 +516,6 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
   out_.precision(saved_precision);
 }
 
-auto StubLogSink::GetEventCount() const -> std::size_t {
-  return event_count_;
-}
+auto StubLogSink::GetEventCount() const -> std::size_t { return event_count_; }
 
 } // namespace hyperion::stub

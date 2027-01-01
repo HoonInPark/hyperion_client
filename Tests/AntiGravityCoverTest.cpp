@@ -31,8 +31,7 @@ HYPERION_TEST(CoverFlushingRespectsVolumeStateAndRadius) {
   EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg), CoverState::InCover);
 
   cfg.flush_cover_immediately_in_field = true;
-  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg),
-            CoverState::FlushedByAntiGravity);
+  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg), CoverState::FlushedByAntiGravity);
 
   AntiGravityVolumeState arming_vol = vol;
   arming_vol.phase                  = AntiGravityVolumePhase::Arming;
@@ -44,8 +43,7 @@ HYPERION_TEST(CoverFlushingRespectsVolumeStateAndRadius) {
 
   cfg.flush_cover_immediately_in_field    = false;
   enemy_in_cover.elevation_above_cover_cm = 60;
-  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg),
-            CoverState::FlushedByAntiGravity);
+  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg), CoverState::FlushedByAntiGravity);
 
   enemy_in_cover.evaluation_mode    = CoverEvaluationMode::TrustServerAuthoritative;
   enemy_in_cover.server_cover_state = CoverState::InCover;
@@ -75,8 +73,7 @@ HYPERION_TEST(TeamRulesAndServerAuthoritativeFlushedState) {
 
   EXPECT_EQ(policy.EvaluateCoverState(owner, {vol}, cfg), CoverState::InCover);
   EXPECT_EQ(policy.EvaluateCoverState(ally, {vol}, cfg), CoverState::InCover);
-  EXPECT_EQ(policy.EvaluateCoverState(server_flushed, {vol}, cfg),
-            CoverState::FlushedByAntiGravity);
+  EXPECT_EQ(policy.EvaluateCoverState(server_flushed, {vol}, cfg), CoverState::FlushedByAntiGravity);
 }
 
 HYPERION_TEST(GrenadeThrowChecksEnforcePendingCountAndCooldown) {
@@ -94,6 +91,4 @@ HYPERION_TEST(GrenadeThrowChecksEnforcePendingCountAndCooldown) {
   EXPECT_EQ(policy.CanThrowGrenade(inv, false), GrenadeThrowCheck::NoGrenadesRemaining);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

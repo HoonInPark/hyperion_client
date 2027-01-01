@@ -22,9 +22,7 @@ class RecordingEventSink final : public IDomainEventSink {
  public:
   std::vector<DomainEvent> events;
 
-  auto OnDomainEvent(const DomainEvent& event) -> void override {
-    events.push_back(event);
-  }
+  auto OnDomainEvent(const DomainEvent& event) -> void override { events.push_back(event); }
 
   auto CountKind(DomainEventKind kind) const -> std::size_t {
     std::size_t count = 0;
@@ -37,7 +35,10 @@ class RecordingEventSink final : public IDomainEventSink {
   }
 };
 
-auto MakePlayer(EntityId id, FactionKind faction, CombatantRole role, float x_cm) -> PlayerSnapshot {
+auto MakePlayer(EntityId      id,
+                FactionKind   faction,
+                CombatantRole role,
+                float         x_cm) -> PlayerSnapshot {
   PlayerSnapshot p{};
   p.entity_id         = id;
   p.team_id           = (faction == FactionKind::Coalition) ? 1 : 2;
@@ -85,8 +86,7 @@ HYPERION_TEST(DbnoProneCrawlAndCapturedImmobilizationSanitizeInputs) {
 
   const CommandSubmissionResult captured_res = session.SubmitPlayerInput(raw, 210);
   EXPECT_EQ(captured_res.status, CommandDispatchStatus::Sent);
-  EXPECT_EQ(captured_res.dispatched_command->movement.capability,
-            LocomotionCapability::CapturedImmobilized);
+  EXPECT_EQ(captured_res.dispatched_command->movement.capability, LocomotionCapability::CapturedImmobilized);
   EXPECT_NEAR(captured_res.dispatched_command->movement.ground_forward, 0.0f, 1e-5f);
 }
 
@@ -147,8 +147,7 @@ HYPERION_TEST(ThermalDetectionBiometricCaptureUnlockAndBrickedEvents) {
   EXPECT_EQ(view->match_objective.rebel_final_destination, EnvironmentRegionKind::Earth);
   EXPECT_EQ(view->players[1].suit_glow_level, SuitGlowLevel::ShroudSuppressed);
   EXPECT_EQ(view->players[1].thermal_signature, ThermalSignatureLevel::ThermalSpikeOverheated);
-  EXPECT_EQ(view->players[1].thermal_detection_by_local_observer,
-            ThermalDetectionBand::ClearSilhouette);
+  EXPECT_EQ(view->players[1].thermal_detection_by_local_observer, ThermalDetectionBand::ClearSilhouette);
 
   WorldSnapshot s3                              = s2;
   s3.server_tick                                = 3;
@@ -160,6 +159,4 @@ HYPERION_TEST(ThermalDetectionBiometricCaptureUnlockAndBrickedEvents) {
   EXPECT_EQ(sink->CountKind(DomainEventKind::BiometricWeaponBricked), 1ULL);
 }
 
-auto main() -> int {
-  return hyperion::test::RunAllTests();
-}
+auto main() -> int { return hyperion::test::RunAllTests(); }

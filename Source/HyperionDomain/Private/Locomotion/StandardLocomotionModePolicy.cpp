@@ -20,13 +20,11 @@ auto BuildNormalizedThrustVector(const RawPlayerInput& raw_input) -> Vec3 {
 
 } // namespace
 
-auto StandardLocomotionModePolicy::ResolveControlMode(
-    const EffectiveGravity& effective_gravity,
-    GroundContactState      ground_contact) const -> ControlMode {
+auto StandardLocomotionModePolicy::ResolveControlMode(const EffectiveGravity& effective_gravity,
+                                                      GroundContactState      ground_contact) const -> ControlMode {
   (void)ground_contact;
 
-  if (effective_gravity.primary_cause == GravityCause::AntiGravityVolume ||
-      effective_gravity.mode == GravityFieldMode::Inverted) {
+  if (effective_gravity.primary_cause == GravityCause::AntiGravityVolume || effective_gravity.mode == GravityFieldMode::Inverted) {
     return ControlMode::AntiGravitySuspended;
   }
 
@@ -37,12 +35,11 @@ auto StandardLocomotionModePolicy::ResolveControlMode(
   return ControlMode::Grounded;
 }
 
-auto StandardLocomotionModePolicy::SanitizeMovementInput(
-    ControlMode                  mode,
-    const RawPlayerInput&        raw_input,
-    const ThrusterState&         thruster,
-    const IThrusterPolicy&       thruster_policy,
-    const AntiGravityRuleConfig& rule_cfg) const -> SanitizedMovementInput {
+auto StandardLocomotionModePolicy::SanitizeMovementInput(ControlMode                  mode,
+                                                         const RawPlayerInput&        raw_input,
+                                                         const ThrusterState&         thruster,
+                                                         const IThrusterPolicy&       thruster_policy,
+                                                         const AntiGravityRuleConfig& rule_cfg) const -> SanitizedMovementInput {
   SanitizedMovementInput sanitized{};
 
   if (mode == ControlMode::Grounded) {
@@ -77,8 +74,7 @@ auto StandardLocomotionModePolicy::SanitizeMovementInput(
     return sanitized;
   }
 
-  if (rule_cfg.allow_thruster_escape_in_anti_gravity &&
-      thruster_policy.CanThrust(mode, thruster, rule_cfg) == ThrusterUseCheck::Allowed) {
+  if (rule_cfg.allow_thruster_escape_in_anti_gravity && thruster_policy.CanThrust(mode, thruster, rule_cfg) == ThrusterUseCheck::Allowed) {
     sanitized.capability          = LocomotionCapability::SuspendedThrusterEscape;
     sanitized.thrust_vector       = BuildNormalizedThrustVector(raw_input);
     sanitized.roll_axis           = Clamp(raw_input.roll_axis, -1.0f, 1.0f);
