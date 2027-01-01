@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(CMake/HyperionDomain.cmake)
+include(CMake/HyperionStub.cmake)
 
 enable_testing()
 add_subdirectory(Tests)
@@ -22,4 +23,5 @@ message(STATUS "  Build Type     : ${CMAKE_BUILD_TYPE}")
 message(STATUS "  C++ Standard   : ${CMAKE_CXX_STANDARD}")
 message(STATUS "  Compiler       : ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "  Domain Target  : ${HYPERION_DOMAIN_TARGET_NAME} (alias hyperion::domain)")
+message(STATUS "  Stub Target    : ${HYPERION_STUB_EXE_TARGET} (lib hyperion::stub)")
 message(STATUS "  Tests Target   : HyperionDomainRunTests (auto-run on build)")
