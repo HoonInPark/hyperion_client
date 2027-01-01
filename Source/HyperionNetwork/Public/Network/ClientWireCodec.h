@@ -34,7 +34,7 @@ class HYPERIONNETWORK_API ClientWireCodec final {
       std::string_view protocol_version,
       std::string_view schema_sha256,
       std::string_view client_name,
-      std::uint16_t client_udp_bind_number) -> std::vector<std::uint8_t>;
+      std::uint16_t    client_udp_bind_number) -> std::vector<std::uint8_t>;
 
   static auto EncodeClientInput(
       const domain::PlayerCommand& command) -> std::vector<std::uint8_t>;
@@ -53,4 +53,4 @@ class HYPERIONNETWORK_API ClientWireCodec final {
       -> std::optional<std::pair<domain::Milliseconds, domain::Milliseconds>>;
 };
 
-}
+} // namespace hyperion::network

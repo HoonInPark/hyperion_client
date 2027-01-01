@@ -3,8 +3,8 @@
 namespace hyperion::domain {
 
 auto StandardLaserSniperPolicy::EvaluateChargeTier(
-    Milliseconds charge_elapsed_ms,
-    std::int32_t suit_battery_permille,
+    Milliseconds                 charge_elapsed_ms,
+    std::int32_t                 suit_battery_permille,
     const LaserSniperRuleConfig& cfg) const -> LaserChargeTier {
   if (charge_elapsed_ms < cfg.tap_charge_ms || suit_battery_permille < cfg.tap_battery_cost_permille) {
     return LaserChargeTier::Idle;
@@ -25,9 +25,9 @@ auto StandardLaserSniperPolicy::EvaluateChargeTier(
 }
 
 auto StandardLaserSniperPolicy::CanChargeLaser(
-    const PlayerSnapshot& actor,
+    const PlayerSnapshot&        actor,
     const LaserSniperRuleConfig& cfg,
-    const IFactionCombatPolicy& faction_policy) const -> LaserChargeCheck {
+    const IFactionCombatPolicy&  faction_policy) const -> LaserChargeCheck {
   if (actor.lifecycle != CombatantLifecycle::Alive) {
     return LaserChargeCheck::ActorNotAlive;
   }
@@ -67,7 +67,7 @@ auto StandardLaserSniperPolicy::CanChargeLaser(
 
 auto StandardLaserSniperPolicy::CanToggleShroud(
     const PlayerSnapshot& actor,
-    bool has_pending_toggle) const -> ShroudToggleCheck {
+    bool                  has_pending_toggle) const -> ShroudToggleCheck {
   if (has_pending_toggle) {
     return ShroudToggleCheck::RequestPending;
   }
@@ -105,7 +105,7 @@ auto StandardLaserSniperPolicy::EvaluateSuitGlow(
 }
 
 auto StandardLaserSniperPolicy::EvaluateThermalSignature(
-    const SuitLaserState& suit,
+    const SuitLaserState&        suit,
     const LaserSniperRuleConfig& cfg) const -> ThermalSignatureLevel {
   if (suit.shroud_state == OpticalShroudState::ForcedAutoVent ||
       suit.thermal_load_permille >= cfg.thermal_spike_threshold_permille) {
@@ -123,9 +123,9 @@ auto StandardLaserSniperPolicy::EvaluateThermalSignature(
 }
 
 auto StandardLaserSniperPolicy::EvaluateThermalDetectionForObserver(
-    ThermalGoggleState observer_goggles,
-    ThermalSignatureLevel target_signature,
-    std::int32_t distance_cm,
+    ThermalGoggleState           observer_goggles,
+    ThermalSignatureLevel        target_signature,
+    std::int32_t                 distance_cm,
     const LaserSniperRuleConfig& cfg) const -> ThermalDetectionBand {
   if (observer_goggles != ThermalGoggleState::Active) {
     return ThermalDetectionBand::Undetected;
@@ -146,4 +146,4 @@ auto StandardLaserSniperPolicy::EvaluateThermalDetectionForObserver(
   return ThermalDetectionBand::FaintResidual;
 }
 
-}
+} // namespace hyperion::domain

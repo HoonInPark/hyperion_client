@@ -35,20 +35,20 @@ HYPERION_TEST(ProtocolMetadataAndTcpFramingRoundTrip) {
 
 HYPERION_TEST(ClientInputEncodingAndCorruptBufferRejection) {
   PlayerCommand cmd{};
-  cmd.sequence = 42;
-  cmd.ack_server_tick = 10;
-  cmd.client_timestamp_ms = 555;
-  cmd.sender_entity_id = 7;
-  cmd.expected_control_mode = ControlMode::ZeroGThruster;
-  cmd.look_angles = LookAngles{30.0f, -10.0f, 5.0f};
-  cmd.orientation = Quat{0.0f, 0.0f, 0.0f, 1.0f};
-  cmd.aim_origin_cm = Vec3{100.0f, 20.0f, 120.0f};
-  cmd.aim_direction = Vec3{1.0f, 0.0f, 0.0f};
-  cmd.movement.thrust_vector = Vec3{0.0f, 1.0f, 0.0f};
-  cmd.thruster_maneuver = ThrusterManeuver::Boost;
-  cmd.thruster_duration_ms = 250;
-  cmd.weapon_id = 2;
-  cmd.fire_requested = true;
+  cmd.sequence                             = 42;
+  cmd.ack_server_tick                      = 10;
+  cmd.client_timestamp_ms                  = 555;
+  cmd.sender_entity_id                     = 7;
+  cmd.expected_control_mode                = ControlMode::ZeroGThruster;
+  cmd.look_angles                          = LookAngles{30.0f, -10.0f, 5.0f};
+  cmd.orientation                          = Quat{0.0f, 0.0f, 0.0f, 1.0f};
+  cmd.aim_origin_cm                        = Vec3{100.0f, 20.0f, 120.0f};
+  cmd.aim_direction                        = Vec3{1.0f, 0.0f, 0.0f};
+  cmd.movement.thrust_vector               = Vec3{0.0f, 1.0f, 0.0f};
+  cmd.thruster_maneuver                    = ThrusterManeuver::Boost;
+  cmd.thruster_duration_ms                 = 250;
+  cmd.weapon_id                            = 2;
+  cmd.fire_requested                       = true;
   cmd.throw_anti_gravity_grenade_requested = true;
 
   const std::vector<std::uint8_t> encoded = ClientWireCodec::EncodeClientInput(cmd);

@@ -14,18 +14,18 @@ class HYPERIONDOMAIN_API IAntiGravityPolicy {
 
   virtual auto DoesVolumeAffectEntity(
       const AntiGravityVolumeState& volume,
-      EntityId target_entity_id,
-      TeamId target_team_id,
-      const AntiGravityRuleConfig& rule_cfg) const -> bool = 0;
+      EntityId                      target_entity_id,
+      TeamId                        target_team_id,
+      const AntiGravityRuleConfig&  rule_cfg) const -> bool = 0;
 
   virtual auto EvaluateCoverState(
-      const AntiGravityTargetContext& target,
+      const AntiGravityTargetContext&            target,
       const std::vector<AntiGravityVolumeState>& volumes,
-      const AntiGravityRuleConfig& rule_cfg) const -> CoverState = 0;
+      const AntiGravityRuleConfig&               rule_cfg) const -> CoverState = 0;
 
   virtual auto CanThrowGrenade(
       const AntiGravityGrenadeInventory& inventory,
-      bool has_pending_throw) const -> GrenadeThrowCheck = 0;
+      bool                               has_pending_throw) const -> GrenadeThrowCheck = 0;
 };
 
-}
+} // namespace hyperion::domain

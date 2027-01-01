@@ -7,4 +7,4 @@ auto NullMovementPredictor::PredictLocalPose(
   return input.authoritative_pose;
 }
 
-}
+} // namespace hyperion::domain

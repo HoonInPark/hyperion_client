@@ -6,9 +6,9 @@ namespace hyperion::domain {
 
 auto StandardAntiGravityPolicy::DoesVolumeAffectEntity(
     const AntiGravityVolumeState& volume,
-    EntityId target_entity_id,
-    TeamId target_team_id,
-    const AntiGravityRuleConfig& rule_cfg) const -> bool {
+    EntityId                      target_entity_id,
+    TeamId                        target_team_id,
+    const AntiGravityRuleConfig&  rule_cfg) const -> bool {
   if (volume.phase != AntiGravityVolumePhase::Active) {
     return false;
   }
@@ -25,9 +25,9 @@ auto StandardAntiGravityPolicy::DoesVolumeAffectEntity(
 }
 
 auto StandardAntiGravityPolicy::EvaluateCoverState(
-    const AntiGravityTargetContext& target,
+    const AntiGravityTargetContext&            target,
     const std::vector<AntiGravityVolumeState>& volumes,
-    const AntiGravityRuleConfig& rule_cfg) const -> CoverState {
+    const AntiGravityRuleConfig&               rule_cfg) const -> CoverState {
   if (target.evaluation_mode == CoverEvaluationMode::TrustServerAuthoritative) {
     return target.server_cover_state;
   }
@@ -71,7 +71,7 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
 
 auto StandardAntiGravityPolicy::CanThrowGrenade(
     const AntiGravityGrenadeInventory& inventory,
-    bool has_pending_throw) const -> GrenadeThrowCheck {
+    bool                               has_pending_throw) const -> GrenadeThrowCheck {
   if (has_pending_throw) {
     return GrenadeThrowCheck::RequestPending;
   }
@@ -87,4 +87,4 @@ auto StandardAntiGravityPolicy::CanThrowGrenade(
   return GrenadeThrowCheck::Allowed;
 }
 
-}
+} // namespace hyperion::domain

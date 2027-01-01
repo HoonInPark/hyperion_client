@@ -3,10 +3,10 @@
 namespace hyperion::domain {
 
 auto StandardCapturePolicy::CanBeginBiometricCapture(
-    const PlayerSnapshot& actor,
-    const PlayerSnapshot& target,
-    std::int32_t distance_cm,
-    bool has_pending_capture,
+    const PlayerSnapshot&    actor,
+    const PlayerSnapshot&    target,
+    std::int32_t             distance_cm,
+    bool                     has_pending_capture,
     const CaptureRuleConfig& cfg) const -> CaptureActionCheck {
   if (has_pending_capture) {
     return CaptureActionCheck::RequestPending;
@@ -63,10 +63,10 @@ auto StandardCapturePolicy::CanBeginBiometricCapture(
 }
 
 auto StandardCapturePolicy::CanBeginAllyRescue(
-    const PlayerSnapshot& actor,
-    const PlayerSnapshot& target,
-    std::int32_t distance_cm,
-    bool has_pending_rescue,
+    const PlayerSnapshot&    actor,
+    const PlayerSnapshot&    target,
+    std::int32_t             distance_cm,
+    bool                     has_pending_rescue,
     const CaptureRuleConfig& cfg) const -> RescueActionCheck {
   if (has_pending_rescue) {
     return RescueActionCheck::RequestPending;
@@ -93,7 +93,7 @@ auto StandardCapturePolicy::CanBeginAllyRescue(
 }
 
 auto StandardCapturePolicy::ClassifyExtractionStage(
-    std::int32_t progress_permille,
+    std::int32_t       progress_permille,
     CombatantLifecycle target_lifecycle) const -> BiometricExtractionStage {
   if (target_lifecycle == CombatantLifecycle::Eliminated) {
     return BiometricExtractionStage::AbortedBricked;
@@ -118,4 +118,4 @@ auto StandardCapturePolicy::ClassifyExtractionStage(
   return BiometricExtractionStage::Completed;
 }
 
-}
+} // namespace hyperion::domain

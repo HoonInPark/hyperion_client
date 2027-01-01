@@ -33,7 +33,7 @@ auto SetNonBlocking(SOCKET sock) -> bool {
 
 auto QueryBoundUdpNumber(SOCKET sock) -> std::uint16_t {
   sockaddr_in addr{};
-  int len = static_cast<int>(sizeof(addr));
+  int         len = static_cast<int>(sizeof(addr));
   if (getsockname(sock, reinterpret_cast<sockaddr*>(&addr), &len) != 0) {
     return 0;
   }
@@ -44,7 +44,7 @@ auto SendAllTcp(SOCKET sock, std::span<const std::uint8_t> data) -> bool {
   std::size_t sent_total = 0;
   while (sent_total < data.size()) {
     const int chunk = static_cast<int>(std::min<std::size_t>(data.size() - sent_total, 65536));
-    const int sent = send(
+    const int sent  = send(
         sock,
         reinterpret_cast<const char*>(data.data() + sent_total),
         chunk,
@@ -92,17 +92,17 @@ auto RecvFramedTcpBlocking(SOCKET sock) -> std::vector<std::uint8_t> {
   return body;
 }
 
-}
+} // namespace
 #endif
 
 struct HyperionSocketClientImpl {
 #ifdef _WIN32
-  bool wsa_started = false;
-  bool connected = false;
-  bool use_udp = false;
-  SOCKET tcp_socket = kInvalidSock;
-  SOCKET udp_socket = kInvalidSock;
-  sockaddr_in server_udp_addr{};
+  bool                      wsa_started = false;
+  bool                      connected   = false;
+  bool                      use_udp     = false;
+  SOCKET                    tcp_socket  = kInvalidSock;
+  SOCKET                    udp_socket  = kInvalidSock;
+  sockaddr_in               server_udp_addr{};
   std::vector<std::uint8_t> tcp_recv_buf;
 #endif
 
@@ -116,7 +116,7 @@ struct HyperionSocketClientImpl {
     CloseSock(udp_socket);
     tcp_recv_buf.clear();
     connected = false;
-    use_udp = false;
+    use_udp   = false;
     if (wsa_started) {
       WSACleanup();
       wsa_started = false;
@@ -178,7 +178,7 @@ struct HyperionSocketClientImpl {
 
     sockaddr_in server_tcp_addr{};
     server_tcp_addr.sin_family = AF_INET;
-    server_tcp_addr.sin_port = htons(config.tcp_bind_number);
+    server_tcp_addr.sin_port   = htons(config.tcp_bind_number);
     if (inet_pton(AF_INET, config.server_host.c_str(), &server_tcp_addr.sin_addr) != 1) {
       Disconnect();
       outcome.status = HandshakeStatus::SocketConnectFailed;
@@ -191,12 +191,12 @@ struct HyperionSocketClientImpl {
       return outcome;
     }
 
-    const std::string_view version = config.protocol_version_override.empty()
-                                         ? ClientWireCodec::ExpectedProtocolVersion()
-                                         : std::string_view(config.protocol_version_override);
-    const std::string_view schema_sha = config.schema_sha256_override.empty()
-                                            ? ClientWireCodec::ExpectedSchemaSha256()
-                                            : std::string_view(config.schema_sha256_override);
+    const std::string_view          version    = config.protocol_version_override.empty()
+                                                     ? ClientWireCodec::ExpectedProtocolVersion()
+                                                     : std::string_view(config.protocol_version_override);
+    const std::string_view          schema_sha = config.schema_sha256_override.empty()
+                                                     ? ClientWireCodec::ExpectedSchemaSha256()
+                                                     : std::string_view(config.schema_sha256_override);
     const std::vector<std::uint8_t> req_bytes =
         ClientWireCodec::EncodeHandshakeRequest(version, schema_sha, config.client_name, local_udp_num);
     const std::vector<std::uint8_t> framed_req = ClientWireCodec::FrameTcpPacket(req_bytes);
@@ -238,9 +238,9 @@ struct HyperionSocketClientImpl {
         outcome.status = HandshakeStatus::SocketInitFailed;
         return outcome;
       }
-      server_udp_addr = sockaddr_in{};
+      server_udp_addr            = sockaddr_in{};
       server_udp_addr.sin_family = AF_INET;
-      server_udp_addr.sin_port = htons(outcome.server_udp_bind_number);
+      server_udp_addr.sin_port   = htons(outcome.server_udp_bind_number);
       inet_pton(AF_INET, config.server_host.c_str(), &server_udp_addr.sin_addr);
       use_udp = true;
     } else {
@@ -289,7 +289,7 @@ struct HyperionSocketClientImpl {
     if (!connected) {
       return 0;
     }
-    std::size_t count = 0;
+    std::size_t  count = 0;
     std::uint8_t buf[kMaxWirePacketBytes];
 
     if (udp_socket != kInvalidSock) {
@@ -343,7 +343,8 @@ struct HyperionSocketClientImpl {
   }
 };
 
-HyperionSocketClient::HyperionSocketClient() : impl_(std::make_unique<HyperionSocketClientImpl>()) {}
+HyperionSocketClient::HyperionSocketClient()
+    : impl_(std::make_unique<HyperionSocketClientImpl>()) {}
 
 HyperionSocketClient::~HyperionSocketClient() = default;
 
@@ -371,4 +372,4 @@ auto HyperionSocketClient::Disconnect() -> void {
   impl_->Disconnect();
 }
 
-}
+} // namespace hyperion::network

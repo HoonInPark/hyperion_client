@@ -37,9 +37,9 @@ struct HYPERIONDOMAIN_API Quat {
 };
 
 struct HYPERIONDOMAIN_API LookAngles {
-  float yaw_deg = 0.0f;
+  float yaw_deg   = 0.0f;
   float pitch_deg = 0.0f;
-  float roll_deg = 0.0f;
+  float roll_deg  = 0.0f;
 };
 
 HYPERIONDOMAIN_API auto Clamp(float val, float min_val, float max_val) -> float;
@@ -54,4 +54,4 @@ HYPERIONDOMAIN_API auto Lerp(float a, float b, float alpha) -> float;
 HYPERIONDOMAIN_API auto Normalized(const Quat& q) -> Quat;
 HYPERIONDOMAIN_API auto Slerp(const Quat& a, const Quat& b, float alpha) -> Quat;
 
-}
+} // namespace hyperion::domain

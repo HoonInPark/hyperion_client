@@ -20,11 +20,11 @@ auto BurnRateForManeuver(ThrusterManeuver maneuver, const ThrusterPolicyConfig& 
   return cfg.translate_units_per_sec;
 }
 
-}
+} // namespace
 
 auto StandardThrusterPolicy::CanThrust(
-    ControlMode mode,
-    const ThrusterState& thruster,
+    ControlMode                  mode,
+    const ThrusterState&         thruster,
     const AntiGravityRuleConfig& rule_cfg) const -> ThrusterUseCheck {
   const bool mode_allowed =
       (mode == ControlMode::ZeroGThruster) ||
@@ -50,7 +50,7 @@ auto StandardThrusterPolicy::CanThrust(
 
 auto StandardThrusterPolicy::CanReloadCartridge(
     const ThrusterState& thruster,
-    bool has_pending_reload) const -> ThrusterReloadCheck {
+    bool                 has_pending_reload) const -> ThrusterReloadCheck {
   if (has_pending_reload) {
     return ThrusterReloadCheck::RequestPending;
   }
@@ -71,7 +71,7 @@ auto StandardThrusterPolicy::CanReloadCartridge(
 }
 
 auto StandardThrusterPolicy::EvaluateHudAlert(
-    const ThrusterState& thruster,
+    const ThrusterState&        thruster,
     const ThrusterPolicyConfig& cfg) const -> ThrusterHudAlert {
   if (thruster.status == ThrusterStatus::Reloading) {
     return ThrusterHudAlert::Reloading;
@@ -96,19 +96,19 @@ auto StandardThrusterPolicy::EvaluateHudAlert(
 }
 
 auto StandardThrusterPolicy::EstimateRemainingBurnMs(
-    const ThrusterState& thruster,
-    ThrusterManeuver maneuver,
-    float throttle_magnitude,
+    const ThrusterState&        thruster,
+    ThrusterManeuver            maneuver,
+    float                       throttle_magnitude,
     const ThrusterPolicyConfig& cfg) const -> Milliseconds {
-  const float throttle = Clamp01(throttle_magnitude);
+  const float        throttle      = Clamp01(throttle_magnitude);
   const std::int32_t units_per_sec = BurnRateForManeuver(maneuver, cfg);
   if (thruster.continuous_fuel_units <= 0 || throttle <= 0.0f || units_per_sec <= 0) {
     return 0;
   }
 
-  const float burn_rate = static_cast<float>(units_per_sec) * throttle;
+  const float burn_rate         = static_cast<float>(units_per_sec) * throttle;
   const float remaining_seconds = static_cast<float>(thruster.continuous_fuel_units) / burn_rate;
   return static_cast<Milliseconds>(remaining_seconds * 1000.0f);
 }
 
-}
+} // namespace hyperion::domain

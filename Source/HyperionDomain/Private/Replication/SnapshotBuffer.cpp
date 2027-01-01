@@ -42,16 +42,16 @@ auto SnapshotBuffer::Sample(Milliseconds render_time_ms) const -> std::optional<
 
   for (std::size_t idx = 1; idx < snapshots_.size(); ++idx) {
     const WorldSnapshot& from = snapshots_[idx - 1];
-    const WorldSnapshot& to = snapshots_[idx];
+    const WorldSnapshot& to   = snapshots_[idx];
     if (render_time_ms < from.server_time_ms || render_time_ms > to.server_time_ms) {
       continue;
     }
 
-    const Milliseconds span = to.server_time_ms - from.server_time_ms;
-    const float alpha = (span > 0)
-                            ? Clamp01(static_cast<float>(render_time_ms - from.server_time_ms) /
-                                      static_cast<float>(span))
-                            : 1.0f;
+    const Milliseconds span  = to.server_time_ms - from.server_time_ms;
+    const float        alpha = (span > 0)
+                                   ? Clamp01(static_cast<float>(render_time_ms - from.server_time_ms) /
+                                             static_cast<float>(span))
+                                   : 1.0f;
     return SampledSnapshotPair{from, to, alpha};
   }
 
@@ -94,4 +94,4 @@ auto SnapshotBuffer::Clear() -> void {
   snapshots_.clear();
 }
 
-}
+} // namespace hyperion::domain

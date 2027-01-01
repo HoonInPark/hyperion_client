@@ -8,16 +8,14 @@ namespace {
 
 auto MakeCoalitionSoldier(EntityId id, CombatantLifecycle life) -> PlayerSnapshot {
   PlayerSnapshot p{};
-  p.entity_id = id;
-  p.team_id = 1;
-  p.faction = FactionKind::Coalition;
-  p.role = CombatantRole::StandardInfantry;
-  p.lifecycle = life;
+  p.entity_id         = id;
+  p.team_id           = 1;
+  p.faction           = FactionKind::Coalition;
+  p.role              = CombatantRole::StandardInfantry;
+  p.lifecycle         = life;
   p.biometric_weapons = {
-      BiometricWeaponState{101, WeaponCategory::AntiGravityGrenade, id,
-                           BiometricLockPhase::BiometricLocked, 0, 6000},
-      BiometricWeaponState{102, WeaponCategory::HeliosLaserSniper, id,
-                           BiometricLockPhase::BiometricLocked, 0, 8500},
+      BiometricWeaponState{101, WeaponCategory::AntiGravityGrenade, id, BiometricLockPhase::BiometricLocked, 0, 6000},
+      BiometricWeaponState{102, WeaponCategory::HeliosLaserSniper, id, BiometricLockPhase::BiometricLocked, 0, 8500},
   };
   return p;
 }
@@ -25,25 +23,23 @@ auto MakeCoalitionSoldier(EntityId id, CombatantLifecycle life) -> PlayerSnapsho
 auto MakeRebel(EntityId id, CombatantRole role) -> PlayerSnapshot {
   PlayerSnapshot p{};
   p.entity_id = id;
-  p.team_id = 2;
-  p.faction = FactionKind::Rebel;
-  p.role = role;
+  p.team_id   = 2;
+  p.faction   = FactionKind::Rebel;
+  p.role      = role;
   p.lifecycle = CombatantLifecycle::Alive;
   return p;
 }
 
-}  // namespace
+} // namespace
 
 HYPERION_TEST(BiometricWeaponLockAndFriendlyFireDenialKillRules) {
   StandardFactionCombatPolicy policy;
 
-  const BiometricWeaponState conventional{1, WeaponCategory::ConventionalRifle, 0,
-                                          BiometricLockPhase::None, 0, 0};
+  const BiometricWeaponState conventional{1, WeaponCategory::ConventionalRifle, 0, BiometricLockPhase::None, 0, 0};
   EXPECT_EQ(policy.CanEquipOrUseWeapon(FactionKind::Rebel, 20, CombatantLifecycle::Alive, conventional),
             WeaponUseCheck::Allowed);
 
-  BiometricWeaponState locked_helios{2, WeaponCategory::HeliosLaserSniper, 10,
-                                     BiometricLockPhase::BiometricLocked, 0, 8500};
+  BiometricWeaponState locked_helios{2, WeaponCategory::HeliosLaserSniper, 10, BiometricLockPhase::BiometricLocked, 0, 8500};
   EXPECT_EQ(policy.CanEquipOrUseWeapon(FactionKind::Coalition, 10, CombatantLifecycle::Alive, locked_helios),
             WeaponUseCheck::Allowed);
   EXPECT_EQ(policy.CanEquipOrUseWeapon(FactionKind::Rebel, 20, CombatantLifecycle::Alive, locked_helios),
@@ -61,31 +57,27 @@ HYPERION_TEST(BiometricWeaponLockAndFriendlyFireDenialKillRules) {
   EXPECT_EQ(policy.CanEquipOrUseWeapon(FactionKind::Coalition, 10, CombatantLifecycle::Alive, locked_helios),
             WeaponUseCheck::WeaponBricked);
 
-  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Rebel,
-                                            CombatantLifecycle::Alive),
+  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Rebel, CombatantLifecycle::Alive),
             FriendlyFireCheck::AllowedEnemyTarget);
-  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition,
-                                            CombatantLifecycle::Alive),
+  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition, CombatantLifecycle::Alive),
             FriendlyFireCheck::BlockedFriendlyFire);
-  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition,
-                                            CombatantLifecycle::DownedDbno),
+  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition, CombatantLifecycle::DownedDbno),
             FriendlyFireCheck::AllowedDenialKill);
-  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition,
-                                            CombatantLifecycle::Captured),
+  EXPECT_EQ(policy.EvaluateFriendlyFireRule(FactionKind::Coalition, FactionKind::Coalition, CombatantLifecycle::Captured),
             FriendlyFireCheck::AllowedDenialKill);
 }
 
 HYPERION_TEST(HackerCaptureAndAllyRescueValidationAndStages) {
   StandardCapturePolicy policy;
-  CaptureRuleConfig cfg{};
+  CaptureRuleConfig     cfg{};
 
-  const PlayerSnapshot hacker = MakeRebel(20, CombatantRole::Hacker);
-  const PlayerSnapshot rebel_grunt = MakeRebel(21, CombatantRole::StandardInfantry);
+  const PlayerSnapshot hacker         = MakeRebel(20, CombatantRole::Hacker);
+  const PlayerSnapshot rebel_grunt    = MakeRebel(21, CombatantRole::StandardInfantry);
   const PlayerSnapshot coalition_ally = MakeCoalitionSoldier(12, CombatantLifecycle::Alive);
 
-  PlayerSnapshot target_alive = MakeCoalitionSoldier(10, CombatantLifecycle::Alive);
-  PlayerSnapshot target_dbno = MakeCoalitionSoldier(10, CombatantLifecycle::DownedDbno);
-  PlayerSnapshot target_dead = MakeCoalitionSoldier(10, CombatantLifecycle::Eliminated);
+  PlayerSnapshot target_alive                 = MakeCoalitionSoldier(10, CombatantLifecycle::Alive);
+  PlayerSnapshot target_dbno                  = MakeCoalitionSoldier(10, CombatantLifecycle::DownedDbno);
+  PlayerSnapshot target_dead                  = MakeCoalitionSoldier(10, CombatantLifecycle::Eliminated);
   target_dead.biometric_weapons[0].lock_phase = BiometricLockPhase::Bricked;
   target_dead.biometric_weapons[1].lock_phase = BiometricLockPhase::Bricked;
 

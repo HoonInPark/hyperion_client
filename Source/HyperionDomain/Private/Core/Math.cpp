@@ -6,10 +6,10 @@ namespace hyperion::domain {
 
 namespace {
 
-inline constexpr float kLengthEpsilon = 1e-6f;
+inline constexpr float kLengthEpsilon        = 1e-6f;
 inline constexpr float kSlerpLinearThreshold = 0.9995f;
 
-}
+} // namespace
 
 auto Clamp(float val, float min_val, float max_val) -> float {
   if (val < min_val) {
@@ -79,13 +79,13 @@ auto Normalized(const Quat& q) -> Quat {
 }
 
 auto Slerp(const Quat& a, const Quat& b, float alpha) -> Quat {
-  const float t = Clamp01(alpha);
-  const Quat q0 = Normalized(a);
-  Quat q1 = Normalized(b);
+  const float t  = Clamp01(alpha);
+  const Quat  q0 = Normalized(a);
+  Quat        q1 = Normalized(b);
 
   float dot = (q0.x * q1.x) + (q0.y * q1.y) + (q0.z * q1.z) + (q0.w * q1.w);
   if (dot < 0.0f) {
-    q1 = Quat{-q1.x, -q1.y, -q1.z, -q1.w};
+    q1  = Quat{-q1.x, -q1.y, -q1.z, -q1.w};
     dot = -dot;
   }
 
@@ -99,16 +99,16 @@ auto Slerp(const Quat& a, const Quat& b, float alpha) -> Quat {
     });
   }
 
-  const float theta_0 = std::acos(dot);
-  const float theta = theta_0 * t;
+  const float theta_0     = std::acos(dot);
+  const float theta       = theta_0 * t;
   const float sin_theta_0 = std::sin(theta_0);
   if (sin_theta_0 <= kLengthEpsilon) {
     return q0;
   }
 
   const float sin_theta = std::sin(theta);
-  const float s0 = std::cos(theta) - (dot * (sin_theta / sin_theta_0));
-  const float s1 = sin_theta / sin_theta_0;
+  const float s0        = std::cos(theta) - (dot * (sin_theta / sin_theta_0));
+  const float s1        = sin_theta / sin_theta_0;
 
   return Normalized(Quat{
       (s0 * q0.x) + (s1 * q1.x),
@@ -118,4 +118,4 @@ auto Slerp(const Quat& a, const Quat& b, float alpha) -> Quat {
   });
 }
 
-}
+} // namespace hyperion::domain

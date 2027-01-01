@@ -28,8 +28,8 @@ struct TestRegistrar {
 };
 
 inline auto RunAllTests() -> int {
-  int failed_tests = 0;
-  const std::vector<TestCase>& cases = Registry();
+  int                          failed_tests = 0;
+  const std::vector<TestCase>& cases        = Registry();
   for (const TestCase& tc : cases) {
     TestFailureState state{};
     tc.fn(state);
@@ -44,19 +44,19 @@ inline auto RunAllTests() -> int {
   return failed_tests == 0 ? 0 : 1;
 }
 
-}  // namespace hyperion::test
+} // namespace hyperion::test
 
-#define HYPERION_TEST(name)                                                       \
-  static void TestFn_##name(hyperion::test::TestFailureState& hyperion_state);    \
-  static hyperion::test::TestRegistrar kRegistrar_##name(#name, &TestFn_##name);  \
-  static void TestFn_##name(hyperion::test::TestFailureState& hyperion_state)
+#define HYPERION_TEST(name)                                                                             \
+  static void                          TestFn_##name(hyperion::test::TestFailureState& hyperion_state); \
+  static hyperion::test::TestRegistrar kRegistrar_##name(#name, &TestFn_##name);                        \
+  static void                          TestFn_##name(hyperion::test::TestFailureState& hyperion_state)
 
-#define EXPECT_TRUE(expr)                                                                        \
-  do {                                                                                           \
-    if (!(expr)) {                                                                               \
-      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_TRUE failed: " #expr << '\n';         \
-      ++hyperion_state.failed_checks;                                                            \
-    }                                                                                            \
+#define EXPECT_TRUE(expr)                                                                \
+  do {                                                                                   \
+    if (!(expr)) {                                                                       \
+      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_TRUE failed: " #expr << '\n'; \
+      ++hyperion_state.failed_checks;                                                    \
+    }                                                                                    \
   } while (false)
 
 #define EXPECT_FALSE(expr) EXPECT_TRUE(!(expr))
@@ -70,12 +70,12 @@ inline auto RunAllTests() -> int {
     }                                                                                            \
   } while (false)
 
-#define EXPECT_NEAR(actual, expected, eps)                                                       \
-  do {                                                                                           \
+#define EXPECT_NEAR(actual, expected, eps)                                                          \
+  do {                                                                                              \
     const double diff_val = std::fabs(static_cast<double>(actual) - static_cast<double>(expected)); \
-    if (diff_val > static_cast<double>(eps)) {                                                   \
-      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_NEAR failed: " #actual " ~= " #expected \
-                << " (diff=" << diff_val << ")\n";                                               \
-      ++hyperion_state.failed_checks;                                                            \
-    }                                                                                            \
+    if (diff_val > static_cast<double>(eps)) {                                                      \
+      std::cerr << __FILE__ << ":" << __LINE__ << " EXPECT_NEAR failed: " #actual " ~= " #expected  \
+                << " (diff=" << diff_val << ")\n";                                                  \
+      ++hyperion_state.failed_checks;                                                               \
+    }                                                                                               \
   } while (false)

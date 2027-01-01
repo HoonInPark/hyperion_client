@@ -13,10 +13,10 @@ class HYPERIONDOMAIN_API IGravityPolicy {
   virtual ~IGravityPolicy() = default;
 
   virtual auto ResolveEffectiveGravity(
-      const GlobalGravityState& global_gravity,
+      const GlobalGravityState&                  global_gravity,
       const std::vector<AntiGravityVolumeState>& volumes,
-      const GravityQueryContext& query,
-      const AntiGravityRuleConfig& rule_cfg) const -> EffectiveGravity = 0;
+      const GravityQueryContext&                 query,
+      const AntiGravityRuleConfig&               rule_cfg) const -> EffectiveGravity = 0;
 };
 
-}
+} // namespace hyperion::domain

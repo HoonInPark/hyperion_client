@@ -12,4 +12,4 @@ class HYPERIONDOMAIN_API IDomainEventSink {
   virtual auto OnDomainEvent(const DomainEvent& event) -> void = 0;
 };
 
-}
+} // namespace hyperion::domain

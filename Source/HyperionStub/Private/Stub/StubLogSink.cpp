@@ -314,9 +314,10 @@ auto GrenadeBlockLabel(domain::GrenadeThrowCheck check) -> std::string_view {
   return "Unknown";
 }
 
-}
+} // namespace
 
-StubLogSink::StubLogSink(std::ostream& out) : out_(out) {}
+StubLogSink::StubLogSink(std::ostream& out)
+    : out_(out) {}
 
 auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
   ++event_count_;
@@ -530,7 +531,7 @@ auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& re
 }
 
 auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
-  const auto saved_flags = out_.flags();
+  const auto saved_flags     = out_.flags();
   const auto saved_precision = out_.precision();
   out_ << std::fixed << std::setprecision(2);
 
@@ -577,4 +578,4 @@ auto StubLogSink::GetEventCount() const -> std::size_t {
   return event_count_;
 }
 
-}
+} // namespace hyperion::stub

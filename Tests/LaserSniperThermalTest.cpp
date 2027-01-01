@@ -5,9 +5,9 @@
 using namespace hyperion::domain;
 
 HYPERION_TEST(HeliosChargeTiersBatteryAndLockChecks) {
-  StandardLaserSniperPolicy laser;
+  StandardLaserSniperPolicy   laser;
   StandardFactionCombatPolicy faction;
-  LaserSniperRuleConfig cfg{};
+  LaserSniperRuleConfig       cfg{};
 
   EXPECT_EQ(laser.EvaluateChargeTier(100, 1000, cfg), LaserChargeTier::Idle);
   EXPECT_EQ(laser.EvaluateChargeTier(250, 1000, cfg), LaserChargeTier::Tap);
@@ -18,12 +18,11 @@ HYPERION_TEST(HeliosChargeTiersBatteryAndLockChecks) {
   EXPECT_EQ(laser.EvaluateChargeTier(1850, 50, cfg), LaserChargeTier::Idle);
 
   PlayerSnapshot sniper{};
-  sniper.entity_id = 1;
-  sniper.faction = FactionKind::Coalition;
-  sniper.lifecycle = CombatantLifecycle::Alive;
+  sniper.entity_id         = 1;
+  sniper.faction           = FactionKind::Coalition;
+  sniper.lifecycle         = CombatantLifecycle::Alive;
   sniper.biometric_weapons = {
-      BiometricWeaponState{50, WeaponCategory::HeliosLaserSniper, 1,
-                           BiometricLockPhase::BiometricLocked, 0, 8500},
+      BiometricWeaponState{50, WeaponCategory::HeliosLaserSniper, 1, BiometricLockPhase::BiometricLocked, 0, 8500},
   };
   sniper.suit_laser.suit_battery_permille = 500;
   EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction), LaserChargeCheck::Allowed);
@@ -33,13 +32,13 @@ HYPERION_TEST(HeliosChargeTiersBatteryAndLockChecks) {
             LaserChargeCheck::SuitBatteryTooLowForCharge);
 
   sniper.suit_laser.suit_battery_permille = 500;
-  sniper.suit_laser.shroud_state = OpticalShroudState::ForcedAutoVent;
+  sniper.suit_laser.shroud_state          = OpticalShroudState::ForcedAutoVent;
   EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction),
             LaserChargeCheck::ForcedAutoVentCooldown);
   EXPECT_EQ(laser.CanToggleShroud(sniper, false), ShroudToggleCheck::ForcedAutoVentLocked);
 
   sniper.suit_laser.shroud_state = OpticalShroudState::Uncovered;
-  sniper.faction = FactionKind::Rebel;
+  sniper.faction                 = FactionKind::Rebel;
   EXPECT_EQ(laser.CanChargeLaser(sniper, cfg, faction),
             LaserChargeCheck::WeaponBiometricLocked);
 
@@ -49,11 +48,11 @@ HYPERION_TEST(HeliosChargeTiersBatteryAndLockChecks) {
 
 HYPERION_TEST(SuitGlowOpticalShroudAndRebelThermalCounter) {
   StandardLaserSniperPolicy laser;
-  LaserSniperRuleConfig cfg{};
+  LaserSniperRuleConfig     cfg{};
 
   SuitLaserState suit{};
-  suit.charge_tier = LaserChargeTier::Idle;
-  suit.shroud_state = OpticalShroudState::Uncovered;
+  suit.charge_tier           = LaserChargeTier::Idle;
+  suit.shroud_state          = OpticalShroudState::Uncovered;
   suit.thermal_load_permille = 0;
   EXPECT_EQ(laser.EvaluateSuitGlow(suit), SuitGlowLevel::Dark);
   EXPECT_EQ(laser.EvaluateThermalSignature(suit, cfg), ThermalSignatureLevel::Ambient);
@@ -62,7 +61,7 @@ HYPERION_TEST(SuitGlowOpticalShroudAndRebelThermalCounter) {
   EXPECT_EQ(laser.EvaluateSuitGlow(suit), SuitGlowLevel::BlindingFullSuit);
   EXPECT_EQ(laser.EvaluateThermalSignature(suit, cfg), ThermalSignatureLevel::Warm);
 
-  suit.shroud_state = OpticalShroudState::Covered;
+  suit.shroud_state          = OpticalShroudState::Covered;
   suit.thermal_load_permille = 750;
   EXPECT_EQ(laser.EvaluateSuitGlow(suit), SuitGlowLevel::ShroudSuppressed);
   EXPECT_EQ(laser.EvaluateThermalSignature(suit, cfg),

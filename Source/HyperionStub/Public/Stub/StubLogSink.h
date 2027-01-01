@@ -27,7 +27,7 @@ class StubLogSink final : public domain::IDomainEventSink {
 
  private:
   std::ostream& out_;
-  std::size_t event_count_ = 0;
+  std::size_t   event_count_ = 0;
 };
 
-}
+} // namespace hyperion::stub

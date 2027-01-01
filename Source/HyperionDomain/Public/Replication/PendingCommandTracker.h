@@ -16,13 +16,13 @@ class HYPERIONDOMAIN_API PendingCommandTracker final {
 
   auto TryBeginAction(
       DiscreteActionKind kind,
-      InputSequence sequence,
-      Milliseconds now_ms,
-      Milliseconds timeout_ms) -> bool;
+      InputSequence      sequence,
+      Milliseconds       now_ms,
+      Milliseconds       timeout_ms) -> bool;
 
   auto CancelAction(
       DiscreteActionKind kind,
-      InputSequence sequence) -> void;
+      InputSequence      sequence) -> void;
 
   auto ApplyAck(
       const CommandAck& ack) -> std::optional<PendingActionRecord>;
@@ -38,4 +38,4 @@ class HYPERIONDOMAIN_API PendingCommandTracker final {
   std::array<std::optional<PendingActionRecord>, 8> pending_slots_{};
 };
 
-}
+} // namespace hyperion::domain

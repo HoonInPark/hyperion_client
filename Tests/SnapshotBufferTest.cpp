@@ -7,12 +7,12 @@ namespace {
 
 auto MakeSnapshot(ServerTick tick, Milliseconds time_ms) -> WorldSnapshot {
   WorldSnapshot snap{};
-  snap.server_tick = tick;
+  snap.server_tick    = tick;
   snap.server_time_ms = time_ms;
   return snap;
 }
 
-}  // namespace
+} // namespace
 
 HYPERION_TEST(EmptyAndStaleRejection) {
   SnapshotBuffer buffer(4);

@@ -3,9 +3,9 @@
 namespace hyperion::domain {
 
 auto StandardFactionCombatPolicy::CanEquipOrUseWeapon(
-    FactionKind user_faction,
-    EntityId user_id,
-    CombatantLifecycle user_lifecycle,
+    FactionKind                 user_faction,
+    EntityId                    user_id,
+    CombatantLifecycle          user_lifecycle,
     const BiometricWeaponState& weapon) const -> WeaponUseCheck {
   if (user_lifecycle != CombatantLifecycle::Alive) {
     return WeaponUseCheck::ActorNotAlive;
@@ -36,8 +36,8 @@ auto StandardFactionCombatPolicy::CanEquipOrUseWeapon(
 }
 
 auto StandardFactionCombatPolicy::EvaluateFriendlyFireRule(
-    FactionKind shooter_faction,
-    FactionKind target_faction,
+    FactionKind        shooter_faction,
+    FactionKind        target_faction,
     CombatantLifecycle target_lifecycle) const -> FriendlyFireCheck {
   if (shooter_faction != target_faction) {
     return FriendlyFireCheck::AllowedEnemyTarget;
@@ -51,4 +51,4 @@ auto StandardFactionCombatPolicy::EvaluateFriendlyFireRule(
   return FriendlyFireCheck::BlockedFriendlyFire;
 }
 
-}
+} // namespace hyperion::domain

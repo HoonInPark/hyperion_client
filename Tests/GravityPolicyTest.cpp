@@ -10,14 +10,14 @@ using namespace hyperion::domain;
 HYPERION_TEST(GlobalGravityRegionsAndTransitions) {
   StandardGravityPolicy policy;
   AntiGravityRuleConfig rule_cfg{};
-  GravityQueryContext query{10, 1, 1, Vec3{0.0f, 0.0f, 0.0f}};
+  GravityQueryContext   query{10, 1, 1, Vec3{0.0f, 0.0f, 0.0f}};
 
   GlobalGravityState earth{};
-  earth.region = EnvironmentRegionKind::Earth;
-  earth.mode = GravityFieldMode::Normal;
-  earth.cause = GravityCause::PlanetaryDefault;
+  earth.region                   = EnvironmentRegionKind::Earth;
+  earth.mode                     = GravityFieldMode::Normal;
+  earth.cause                    = GravityCause::PlanetaryDefault;
   earth.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -981.0f};
-  earth.gravity_mg = kEarthStandardGravityMg;
+  earth.gravity_mg               = kEarthStandardGravityMg;
 
   const EffectiveGravity earth_eff = policy.ResolveEffectiveGravity(earth, {}, query, rule_cfg);
   EXPECT_EQ(earth_eff.mode, GravityFieldMode::Normal);
@@ -28,22 +28,22 @@ HYPERION_TEST(GlobalGravityRegionsAndTransitions) {
   EXPECT_FALSE(earth_eff.influencing_volume_id.has_value());
 
   GlobalGravityState colony{};
-  colony.region = EnvironmentRegionKind::ColonyPlanet;
-  colony.mode = GravityFieldMode::Normal;
-  colony.cause = GravityCause::PlanetaryDefault;
-  colony.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -372.8f};
-  colony.gravity_mg = kDefaultColonyGravityMg;
+  colony.region                     = EnvironmentRegionKind::ColonyPlanet;
+  colony.mode                       = GravityFieldMode::Normal;
+  colony.cause                      = GravityCause::PlanetaryDefault;
+  colony.acceleration_cm_per_sec2   = Vec3{0.0f, 0.0f, -372.8f};
+  colony.gravity_mg                 = kDefaultColonyGravityMg;
   const EffectiveGravity colony_eff = policy.ResolveEffectiveGravity(colony, {}, query, rule_cfg);
   EXPECT_EQ(colony_eff.regime, GravityRegime::LowG);
   EXPECT_EQ(colony_eff.gravity_mg, kDefaultColonyGravityMg);
   EXPECT_NEAR(colony_eff.magnitude_cm_per_sec2, 372.8f, 1.0f);
 
   GlobalGravityState elevator_zero_g{};
-  elevator_zero_g.region = EnvironmentRegionKind::EarthCoreElevator;
-  elevator_zero_g.mode = GravityFieldMode::ZeroGravity;
-  elevator_zero_g.cause = GravityCause::EarthCoreElevatorTransit;
+  elevator_zero_g.region                   = EnvironmentRegionKind::EarthCoreElevator;
+  elevator_zero_g.mode                     = GravityFieldMode::ZeroGravity;
+  elevator_zero_g.cause                    = GravityCause::EarthCoreElevatorTransit;
   elevator_zero_g.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -981.0f};
-  elevator_zero_g.gravity_mg = kEarthStandardGravityMg;
+  elevator_zero_g.gravity_mg               = kEarthStandardGravityMg;
   const EffectiveGravity zero_g_eff =
       policy.ResolveEffectiveGravity(elevator_zero_g, {}, query, rule_cfg);
   EXPECT_EQ(zero_g_eff.mode, GravityFieldMode::ZeroGravity);
@@ -53,13 +53,13 @@ HYPERION_TEST(GlobalGravityRegionsAndTransitions) {
   EXPECT_NEAR(zero_g_eff.magnitude_cm_per_sec2, 0.0f, 1e-3f);
 
   GlobalGravityState warning{};
-  warning.region = EnvironmentRegionKind::Starship;
-  warning.mode = GravityFieldMode::TransitioningToZeroG;
-  warning.cause = GravityCause::StarshipGeneratorOffline;
+  warning.region                   = EnvironmentRegionKind::Starship;
+  warning.mode                     = GravityFieldMode::TransitioningToZeroG;
+  warning.cause                    = GravityCause::StarshipGeneratorOffline;
   warning.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -400.0f};
-  warning.gravity_mg = 400;
-  warning.transition_remaining_ms = 500;
-  const EffectiveGravity warn_eff = policy.ResolveEffectiveGravity(warning, {}, query, rule_cfg);
+  warning.gravity_mg               = 400;
+  warning.transition_remaining_ms  = 500;
+  const EffectiveGravity warn_eff  = policy.ResolveEffectiveGravity(warning, {}, query, rule_cfg);
   EXPECT_EQ(warn_eff.mode, GravityFieldMode::TransitioningToZeroG);
   EXPECT_NEAR(warn_eff.acceleration_cm_per_sec2.z, -400.0f, 1.0f);
 }
@@ -67,23 +67,23 @@ HYPERION_TEST(GlobalGravityRegionsAndTransitions) {
 HYPERION_TEST(AntiGravityVolumePhaseAndRadiusBoundary) {
   StandardGravityPolicy policy;
   AntiGravityRuleConfig rule_cfg{};
-  GlobalGravityState starship{};
-  starship.region = EnvironmentRegionKind::Starship;
-  starship.mode = GravityFieldMode::Normal;
-  starship.cause = GravityCause::StarshipGenerator;
+  GlobalGravityState    starship{};
+  starship.region                   = EnvironmentRegionKind::Starship;
+  starship.mode                     = GravityFieldMode::Normal;
+  starship.cause                    = GravityCause::StarshipGenerator;
   starship.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -981.0f};
-  starship.gravity_mg = kEarthStandardGravityMg;
+  starship.gravity_mg               = kEarthStandardGravityMg;
 
   AntiGravityVolumeState vol{};
-  vol.volume_id = 77;
+  vol.volume_id       = 77;
   vol.owner_entity_id = 1;
-  vol.owner_team_id = 1;
-  vol.sector_id = 1;
-  vol.center_cm = Vec3{0.0f, 0.0f, 0.0f};
-  vol.radius_cm = 500;
-  vol.lift_direction = Vec3{0.0f, 0.0f, 2.0f};
+  vol.owner_team_id   = 1;
+  vol.sector_id       = 1;
+  vol.center_cm       = Vec3{0.0f, 0.0f, 0.0f};
+  vol.radius_cm       = 500;
+  vol.lift_direction  = Vec3{0.0f, 0.0f, 2.0f};
   vol.lift_gravity_mg = -1400;
-  vol.phase = AntiGravityVolumePhase::Arming;
+  vol.phase           = AntiGravityVolumePhase::Arming;
 
   const GravityQueryContext inside{2, 2, 1, Vec3{500.0f, 0.0f, 0.0f}};
   const GravityQueryContext outside{2, 2, 1, Vec3{501.0f, 0.0f, 0.0f}};
@@ -116,29 +116,29 @@ HYPERION_TEST(AntiGravityVolumePhaseAndRadiusBoundary) {
 
 HYPERION_TEST(FriendlyFireTogglesAndOverlappingVolumes) {
   StandardGravityPolicy policy;
-  GlobalGravityState base{};
-  base.mode = GravityFieldMode::Normal;
+  GlobalGravityState    base{};
+  base.mode                     = GravityFieldMode::Normal;
   base.acceleration_cm_per_sec2 = Vec3{0.0f, 0.0f, -981.0f};
-  base.gravity_mg = kEarthStandardGravityMg;
+  base.gravity_mg               = kEarthStandardGravityMg;
 
   AntiGravityVolumeState weak_vol{};
-  weak_vol.volume_id = 10;
+  weak_vol.volume_id       = 10;
   weak_vol.owner_entity_id = 1;
-  weak_vol.owner_team_id = 1;
-  weak_vol.sector_id = 1;
-  weak_vol.center_cm = Vec3{0.0f, 0.0f, 0.0f};
-  weak_vol.radius_cm = 600;
-  weak_vol.lift_direction = Vec3{0.0f, 0.0f, 1.0f};
+  weak_vol.owner_team_id   = 1;
+  weak_vol.sector_id       = 1;
+  weak_vol.center_cm       = Vec3{0.0f, 0.0f, 0.0f};
+  weak_vol.radius_cm       = 600;
+  weak_vol.lift_direction  = Vec3{0.0f, 0.0f, 1.0f};
   weak_vol.lift_gravity_mg = -500;
-  weak_vol.phase = AntiGravityVolumePhase::Active;
+  weak_vol.phase           = AntiGravityVolumePhase::Active;
 
   AntiGravityVolumeState strong_vol = weak_vol;
-  strong_vol.volume_id = 20;
-  strong_vol.lift_gravity_mg = -1200;
+  strong_vol.volume_id              = 20;
+  strong_vol.lift_gravity_mg        = -1200;
 
   AntiGravityRuleConfig enemies_only{};
-  enemies_only.affects_owner = false;
-  enemies_only.affects_allies = false;
+  enemies_only.affects_owner   = false;
+  enemies_only.affects_allies  = false;
   enemies_only.affects_enemies = true;
 
   const GravityQueryContext owner_query{1, 1, 1, Vec3{0.0f, 0.0f, 0.0f}};

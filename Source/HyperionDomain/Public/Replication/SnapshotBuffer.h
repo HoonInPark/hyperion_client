@@ -13,7 +13,7 @@ namespace hyperion::domain {
 struct HYPERIONDOMAIN_API SampledSnapshotPair {
   WorldSnapshot from{};
   WorldSnapshot to{};
-  float alpha = 0.0f;
+  float         alpha = 0.0f;
 };
 
 class HYPERIONDOMAIN_API SnapshotBuffer final {
@@ -35,4 +35,4 @@ class HYPERIONDOMAIN_API SnapshotBuffer final {
   std::deque<WorldSnapshot> snapshots_;
 };
 
-}
+} // namespace hyperion::domain

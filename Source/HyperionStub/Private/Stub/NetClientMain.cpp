@@ -17,7 +17,7 @@ auto ParseUint16Arg(const char* text, std::uint16_t fallback) -> std::uint16_t {
   if (text == nullptr || text[0] == '\0') {
     return fallback;
   }
-  char* end = nullptr;
+  char*               end = nullptr;
   const unsigned long val = std::strtoul(text, &end, 10);
   if (end == text || *end != '\0' || val > 65535UL) {
     return fallback;
@@ -25,11 +25,11 @@ auto ParseUint16Arg(const char* text, std::uint16_t fallback) -> std::uint16_t {
   return static_cast<std::uint16_t>(val);
 }
 
-}
+} // namespace
 
 auto main(int argc, char** argv) -> int {
   hyperion::network::NetworkClientConfig net_cfg{};
-  std::string mode = "udp";
+  std::string                            mode = "udp";
 
   for (int i = 1; i + 1 < argc; i += 2) {
     if (std::strcmp(argv[i], "--host") == 0) {
@@ -50,10 +50,10 @@ auto main(int argc, char** argv) -> int {
   } else if (mode == "udp") {
     net_cfg.use_udp_for_gameplay = true;
   } else if (mode == "bad-version") {
-    net_cfg.use_udp_for_gameplay = false;
+    net_cfg.use_udp_for_gameplay      = false;
     net_cfg.protocol_version_override = "0.0.1";
   } else if (mode == "bad-hash") {
-    net_cfg.use_udp_for_gameplay = false;
+    net_cfg.use_udp_for_gameplay   = false;
     net_cfg.schema_sha256_override = "deadbeef";
   } else {
     std::cerr << "Invalid --mode: " << mode << '\n';
@@ -61,7 +61,7 @@ auto main(int argc, char** argv) -> int {
   }
 
   auto socket_client = std::make_shared<hyperion::network::HyperionSocketClient>();
-  auto sink = std::make_shared<hyperion::stub::StubLogSink>(std::cout);
+  auto sink          = std::make_shared<hyperion::stub::StubLogSink>(std::cout);
 
   const hyperion::network::HandshakeOutcome hs = socket_client->ConnectAndHandshake(net_cfg);
   if (mode == "bad-version") {
@@ -98,12 +98,12 @@ auto main(int argc, char** argv) -> int {
   session.SetConnectionState(hyperion::domain::SessionConnectionState::InMatch);
 
   std::vector<hyperion::domain::WorldSnapshot> snapshots;
-  std::size_t accepted_snapshots = 0;
-  hyperion::domain::Milliseconds last_server_time_ms = 0;
-  bool sent_grenade = false;
-  bool sent_fire = false;
-  bool saw_grenade_ack = false;
-  bool saw_fire_ack = false;
+  std::size_t                                  accepted_snapshots  = 0;
+  hyperion::domain::Milliseconds               last_server_time_ms = 0;
+  bool                                         sent_grenade        = false;
+  bool                                         sent_fire           = false;
+  bool                                         saw_grenade_ack     = false;
+  bool                                         saw_fire_ack        = false;
 
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
   while (std::chrono::steady_clock::now() < deadline && socket_client->IsConnected()) {
@@ -131,18 +131,18 @@ auto main(int argc, char** argv) -> int {
 
     if (accepted_snapshots >= 1 && !sent_grenade) {
       hyperion::domain::RawPlayerInput grenade_input{};
-      grenade_input.aim_origin_cm = hyperion::domain::Vec3{100.0f, 0.0f, 120.0f};
-      grenade_input.aim_direction = hyperion::domain::Vec3{1.0f, 0.0f, 0.2f};
+      grenade_input.aim_origin_cm                      = hyperion::domain::Vec3{100.0f, 0.0f, 120.0f};
+      grenade_input.aim_direction                      = hyperion::domain::Vec3{1.0f, 0.0f, 0.2f};
       grenade_input.throw_anti_gravity_grenade_pressed = true;
-      const auto res = session.SubmitPlayerInput(grenade_input, last_server_time_ms);
+      const auto res                                   = session.SubmitPlayerInput(grenade_input, last_server_time_ms);
       sink->LogCommandSubmission(res);
       sent_grenade = (res.status == hyperion::domain::CommandDispatchStatus::Sent);
     } else if (accepted_snapshots >= 2 && !sent_fire) {
       hyperion::domain::RawPlayerInput fire_input{};
       fire_input.aim_origin_cm = hyperion::domain::Vec3{100.0f, 0.0f, 120.0f};
       fire_input.aim_direction = hyperion::domain::Vec3{1.0f, 0.0f, 0.0f};
-      fire_input.fire_pressed = true;
-      const auto res = session.SubmitPlayerInput(fire_input, last_server_time_ms);
+      fire_input.fire_pressed  = true;
+      const auto res           = session.SubmitPlayerInput(fire_input, last_server_time_ms);
       sink->LogCommandSubmission(res);
       sent_fire = (res.status == hyperion::domain::CommandDispatchStatus::Sent);
     }

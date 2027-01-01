@@ -6,10 +6,9 @@
 #include "HyperionHUD.generated.h"
 
 UCLASS(Blueprintable)
-class HYPERIONUNREAL_API AHyperionHUD : public AHUD
-{
-	GENERATED_BODY()
+class HYPERIONUNREAL_API AHyperionHUD : public AHUD {
+  GENERATED_BODY()
 
-public:
-	virtual void DrawHUD() override;
+ public:
+  virtual void DrawHUD() override;
 };

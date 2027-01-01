@@ -12,7 +12,7 @@ namespace hyperion::stub {
 
 struct ScenarioEnvironmentDirective {
   domain::GlobalGravityState global_gravity{};
-  bool force_clear_volumes = false;
+  bool                       force_clear_volumes = false;
 };
 
 class LoopbackServerStub final : public domain::ICommandDispatcher {
@@ -22,20 +22,20 @@ class LoopbackServerStub final : public domain::ICommandDispatcher {
   auto DispatchCommand(const domain::PlayerCommand& command) -> bool override;
   auto BuildCurrentSnapshot() const -> domain::WorldSnapshot;
   auto StepAuthoritativeTick(
-      domain::Milliseconds step_ms,
+      domain::Milliseconds                step_ms,
       const ScenarioEnvironmentDirective& directive) -> domain::WorldSnapshot;
 
  private:
   auto FindPlayerMutable(domain::EntityId entity_id) -> domain::PlayerSnapshot*;
 
-  domain::ServerTick server_tick_ = 1;
+  domain::ServerTick   server_tick_    = 1;
   domain::Milliseconds server_time_ms_ = 100;
-  domain::VolumeId next_volume_id_ = 500;
+  domain::VolumeId     next_volume_id_ = 500;
 
-  domain::GlobalGravityState global_gravity_{};
-  std::vector<domain::PlayerSnapshot> players_;
+  domain::GlobalGravityState                  global_gravity_{};
+  std::vector<domain::PlayerSnapshot>         players_;
   std::vector<domain::AntiGravityVolumeState> anti_gravity_volumes_;
-  std::vector<domain::PlayerCommand> pending_commands_;
+  std::vector<domain::PlayerCommand>          pending_commands_;
 };
 
-}
+} // namespace hyperion::stub

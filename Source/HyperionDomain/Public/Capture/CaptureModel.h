@@ -45,24 +45,24 @@ enum class RescueActionCheck : std::uint8_t {
 };
 
 struct HYPERIONDOMAIN_API CaptureStatusSnapshot {
-  EntityId captor_hacker_id = kInvalidEntityId;
-  EntityId rescuer_ally_id = kInvalidEntityId;
-  Milliseconds bleedout_remaining_ms = 0;
-  WeaponCategory extracting_weapon = WeaponCategory::AntiGravityGrenade;
-  BiometricExtractionStage extraction_stage = BiometricExtractionStage::Idle;
-  std::int32_t extraction_progress_permille = 0;
-  std::int32_t rescue_progress_permille = 0;
-  ZeroGTetherState tether_state = ZeroGTetherState::Detached;
+  EntityId                 captor_hacker_id             = kInvalidEntityId;
+  EntityId                 rescuer_ally_id              = kInvalidEntityId;
+  Milliseconds             bleedout_remaining_ms        = 0;
+  WeaponCategory           extracting_weapon            = WeaponCategory::AntiGravityGrenade;
+  BiometricExtractionStage extraction_stage             = BiometricExtractionStage::Idle;
+  std::int32_t             extraction_progress_permille = 0;
+  std::int32_t             rescue_progress_permille     = 0;
+  ZeroGTetherState         tether_state                 = ZeroGTetherState::Detached;
 };
 
 struct HYPERIONDOMAIN_API CaptureRuleConfig {
-  std::int32_t capture_max_range_cm = 220;
-  std::int32_t capture_break_range_cm = 260;
-  std::int32_t rescue_max_range_cm = 220;
+  std::int32_t capture_max_range_cm      = 220;
+  std::int32_t capture_break_range_cm    = 260;
+  std::int32_t rescue_max_range_cm       = 220;
   Milliseconds dbno_bleedout_duration_ms = 45000;
   Milliseconds lifter_unlock_duration_ms = 6000;
   Milliseconds helios_unlock_duration_ms = 8500;
-  float dbno_crawl_input_scale = 0.25f;
+  float        dbno_crawl_input_scale    = 0.25f;
 };
 
-}
+} // namespace hyperion::domain

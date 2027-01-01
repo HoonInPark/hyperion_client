@@ -19,10 +19,10 @@ class HYPERIONNETWORK_API HyperionSocketClient final : public domain::ICommandDi
   HyperionSocketClient();
   ~HyperionSocketClient() override;
 
-  HyperionSocketClient(const HyperionSocketClient&) = delete;
+  HyperionSocketClient(const HyperionSocketClient&)                    = delete;
   auto operator=(const HyperionSocketClient&) -> HyperionSocketClient& = delete;
-  HyperionSocketClient(HyperionSocketClient&&) = delete;
-  auto operator=(HyperionSocketClient&&) -> HyperionSocketClient& = delete;
+  HyperionSocketClient(HyperionSocketClient&&)                         = delete;
+  auto operator=(HyperionSocketClient&&) -> HyperionSocketClient&      = delete;
 
   auto ConnectAndHandshake(const NetworkClientConfig& config) -> HandshakeOutcome;
   auto DispatchCommand(const domain::PlayerCommand& command) -> bool override;
@@ -34,4 +34,4 @@ class HYPERIONNETWORK_API HyperionSocketClient final : public domain::ICommandDi
   std::unique_ptr<HyperionSocketClientImpl> impl_;
 };
 
-}
+} // namespace hyperion::network

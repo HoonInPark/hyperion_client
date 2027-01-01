@@ -12,4 +12,4 @@ class HYPERIONDOMAIN_API ICommandDispatcher {
   virtual auto DispatchCommand(const PlayerCommand& command) -> bool = 0;
 };
 
-}
+} // namespace hyperion::domain

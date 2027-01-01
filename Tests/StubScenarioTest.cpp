@@ -5,8 +5,8 @@
 #include "TestHarness.h"
 
 HYPERION_TEST(DefaultScenarioRunsAndNarratesAllStages) {
-  std::ostringstream oss;
-  hyperion::stub::StubScenarioRunner runner(oss);
+  std::ostringstream                        oss;
+  hyperion::stub::StubScenarioRunner        runner(oss);
   const hyperion::stub::StubScenarioSummary summary = runner.RunDefaultScenario();
 
   EXPECT_EQ(summary.ticks_ingested, 9ULL);
@@ -30,8 +30,8 @@ HYPERION_TEST(DefaultScenarioRunsAndNarratesAllStages) {
 }
 
 HYPERION_TEST(AsymmetricMultiplayerScenarioNarratesCaptureAndThermal) {
-  std::ostringstream oss;
-  hyperion::stub::StubScenarioRunner runner(oss);
+  std::ostringstream                        oss;
+  hyperion::stub::StubScenarioRunner        runner(oss);
   const hyperion::stub::StubScenarioSummary summary = runner.RunAsymmetricMultiplayerScenario();
 
   EXPECT_EQ(summary.ticks_ingested, 5ULL);

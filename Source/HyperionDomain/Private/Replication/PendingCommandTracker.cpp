@@ -20,9 +20,9 @@ auto PendingCommandTracker::IsPending(DiscreteActionKind kind) const -> bool {
 
 auto PendingCommandTracker::TryBeginAction(
     DiscreteActionKind kind,
-    InputSequence sequence,
-    Milliseconds now_ms,
-    Milliseconds timeout_ms) -> bool {
+    InputSequence      sequence,
+    Milliseconds       now_ms,
+    Milliseconds       timeout_ms) -> bool {
   if (sequence == kInvalidInputSequence) {
     return false;
   }
@@ -37,7 +37,7 @@ auto PendingCommandTracker::TryBeginAction(
   }
 
   const Milliseconds safe_timeout = timeout_ms < 0 ? 0 : timeout_ms;
-  pending_slots_[idx.value()] = PendingActionRecord{
+  pending_slots_[idx.value()]     = PendingActionRecord{
       kind,
       sequence,
       now_ms,
@@ -48,7 +48,7 @@ auto PendingCommandTracker::TryBeginAction(
 
 auto PendingCommandTracker::CancelAction(
     DiscreteActionKind kind,
-    InputSequence sequence) -> void {
+    InputSequence      sequence) -> void {
   const std::optional<std::size_t> idx = SlotIndex(kind);
   if (!idx.has_value() || !pending_slots_[idx.value()].has_value()) {
     return;
@@ -97,4 +97,4 @@ auto PendingCommandTracker::ClearAll() -> void {
   }
 }
 
-}
+} // namespace hyperion::domain

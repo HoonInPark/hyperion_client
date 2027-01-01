@@ -11,4 +11,4 @@ class HYPERIONDOMAIN_API NullMovementPredictor final : public IMovementPredictor
       const LocalPredictionInput& input) const -> EntityPose override;
 };
 
-}
+} // namespace hyperion::domain
