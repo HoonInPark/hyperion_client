@@ -27,8 +27,8 @@ AlwaysBreakTemplateDeclarations: Yes
 AttributeMacros:
   - __capability
 BinPackArguments: false
-# clangd 18 accepts a boolean only. ColumnLimit 0 preserves explicit parameter breaks.
-BinPackParameters: false
+# clangd/clang-format 22 supports AlwaysOnePerLine; ColumnLimit 200 matches PLAIF §4 and unwraps stale 80-col breaks.
+BinPackParameters: AlwaysOnePerLine
 BitFieldColonSpacing: Both
 BraceWrapping:
   AfterCaseLabel:  false
@@ -57,7 +57,7 @@ BreakBeforeTernaryOperators: true
 BreakConstructorInitializers: BeforeColon
 BreakInheritanceList: BeforeColon
 BreakStringLiterals: true
-ColumnLimit:     0
+ColumnLimit:     200
 CommentPragmas:  '^ IWYU pragma:'
 CompactNamespaces: false
 ConstructorInitializerIndentWidth: 4
