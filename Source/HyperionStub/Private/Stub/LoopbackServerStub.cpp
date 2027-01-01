@@ -12,10 +12,11 @@ inline constexpr domain::EntityId kLocalPlayerId = 1;
 inline constexpr domain::EntityId kEnemyPlayerId = 2;
 inline constexpr domain::TeamId kPlayerTeamId = 1;
 inline constexpr domain::TeamId kEnemyTeamId = 2;
-inline constexpr float kGroundedSpeedMps = 4.0f;
-inline constexpr float kThrusterVelocityGain = 6.0f;
-inline constexpr float kThrusterBurnPerStep = 30.0f;
-inline constexpr float kAntiGravityLiftStepM = 1.4f;
+inline constexpr domain::SectorId kDefaultSectorId = 1;
+inline constexpr float kGroundedSpeedCmPerSec = 400.0f;
+inline constexpr float kThrusterVelocityGainCmPerSec2 = 600.0f;
+inline constexpr std::int32_t kThrusterBurnPerStepUnits = 3000;
+inline constexpr float kAntiGravityLiftStepCm = 140.0f;
 
 }
 
@@ -23,35 +24,45 @@ LoopbackServerStub::LoopbackServerStub() {
   global_gravity_.region = domain::EnvironmentRegionKind::Starship;
   global_gravity_.mode = domain::GravityFieldMode::Normal;
   global_gravity_.cause = domain::GravityCause::StarshipGenerator;
-  global_gravity_.acceleration = domain::Vec3{0.0f, 0.0f, -9.81f};
+  global_gravity_.acceleration_cm_per_sec2 = domain::Vec3{0.0f, 0.0f, -981.0f};
+  global_gravity_.gravity_mg = domain::kEarthStandardGravityMg;
   global_gravity_.transition_remaining_ms = 0;
 
   domain::PlayerSnapshot local{};
   local.entity_id = kLocalPlayerId;
   local.team_id = kPlayerTeamId;
-  local.pose.position = domain::Vec3{0.0f, 0.0f, 0.0f};
+  local.sector_id = kDefaultSectorId;
+  local.pose.position_cm = domain::Vec3{0.0f, 0.0f, 0.0f};
+  local.health = 100;
+  local.max_health = 100;
+  local.shield = 50;
+  local.max_shield = 50;
+  local.lifecycle = domain::CombatantLifecycle::Alive;
   local.ground_contact = domain::GroundContactState::OnSurface;
   local.cover_state = domain::CoverState::Exposed;
-  local.thruster.continuous_fuel = 45.0f;
-  local.thruster.max_fuel = 100.0f;
+  local.thruster.continuous_fuel_units = 4500;
+  local.thruster.max_fuel_units = 10000;
   local.thruster.reserve_cartridges = 2;
-  local.thruster.max_reserve_cartridges = 3;
+  local.thruster.max_reserve_cartridges = 4;
   local.thruster.status = domain::ThrusterStatus::InactiveInGravity;
   local.grenade_inventory.remaining_grenades = 2;
-  local.grenade_inventory.max_grenades = 2;
+  local.grenade_inventory.max_grenades = 4;
   local.grenade_inventory.cooldown_remaining_ms = 0;
 
   domain::PlayerSnapshot enemy{};
   enemy.entity_id = kEnemyPlayerId;
   enemy.team_id = kEnemyTeamId;
-  enemy.pose.position = domain::Vec3{12.0f, 0.0f, 0.0f};
+  enemy.sector_id = kDefaultSectorId;
+  enemy.pose.position_cm = domain::Vec3{1200.0f, 0.0f, 0.0f};
+  enemy.health = 100;
+  enemy.max_health = 100;
   enemy.ground_contact = domain::GroundContactState::OnSurface;
   enemy.cover_state = domain::CoverState::InCover;
-  enemy.elevation_above_cover_m = 0.0f;
-  enemy.thruster.continuous_fuel = 100.0f;
-  enemy.thruster.max_fuel = 100.0f;
+  enemy.elevation_above_cover_cm = 0;
+  enemy.thruster.continuous_fuel_units = 10000;
+  enemy.thruster.max_fuel_units = 10000;
   enemy.thruster.reserve_cartridges = 1;
-  enemy.thruster.max_reserve_cartridges = 3;
+  enemy.thruster.max_reserve_cartridges = 4;
   enemy.thruster.status = domain::ThrusterStatus::InactiveInGravity;
 
   players_.push_back(local);
@@ -70,6 +81,7 @@ auto LoopbackServerStub::BuildCurrentSnapshot() const -> domain::WorldSnapshot {
   snapshot.global_gravity = global_gravity_;
   snapshot.players = players_;
   snapshot.anti_gravity_volumes = anti_gravity_volumes_;
+  snapshot.cover_evaluation_mode = domain::CoverEvaluationMode::EvaluateAgainstVolumes;
   return snapshot;
 }
 
@@ -109,11 +121,11 @@ auto LoopbackServerStub::StepAuthoritativeTick(
     if (!is_zero_g) {
       local->ground_contact = domain::GroundContactState::OnSurface;
       local->thruster.status = domain::ThrusterStatus::InactiveInGravity;
-      local->pose.velocity = domain::Vec3{};
+      local->pose.velocity_cm_per_sec = domain::Vec3{};
     } else {
       local->ground_contact = domain::GroundContactState::Floating;
       if (local->thruster.status == domain::ThrusterStatus::InactiveInGravity) {
-        local->thruster.status = (local->thruster.continuous_fuel > 0.0f)
+        local->thruster.status = (local->thruster.continuous_fuel_units > 0)
                                      ? domain::ThrusterStatus::Ready
                                      : domain::ThrusterStatus::Depleted;
       }
@@ -131,10 +143,11 @@ auto LoopbackServerStub::StepAuthoritativeTick(
           volume.volume_id = next_volume_id_++;
           volume.owner_entity_id = kLocalPlayerId;
           volume.owner_team_id = kPlayerTeamId;
-          volume.center = domain::Vec3{12.0f, 0.0f, 0.0f};
-          volume.radius_m = 5.0f;
+          volume.sector_id = kDefaultSectorId;
+          volume.center_cm = domain::Vec3{1200.0f, 0.0f, 0.0f};
+          volume.radius_cm = 500;
           volume.lift_direction = domain::Vec3{0.0f, 0.0f, 1.0f};
-          volume.lift_acceleration = 14.0f;
+          volume.lift_gravity_mg = domain::kDefaultAntiGravityMg;
           volume.remaining_duration_ms = 2000;
           volume.phase = domain::AntiGravityVolumePhase::Active;
           anti_gravity_volumes_.push_back(volume);
@@ -156,7 +169,7 @@ auto LoopbackServerStub::StepAuthoritativeTick(
       if (cmd.reload_thruster_requested) {
         if (local->thruster.reserve_cartridges > 0) {
           --local->thruster.reserve_cartridges;
-          local->thruster.continuous_fuel = local->thruster.max_fuel;
+          local->thruster.continuous_fuel_units = local->thruster.max_fuel_units;
           local->thruster.status =
               is_zero_g ? domain::ThrusterStatus::Ready : domain::ThrusterStatus::InactiveInGravity;
 
@@ -176,24 +189,25 @@ auto LoopbackServerStub::StepAuthoritativeTick(
 
       if (cmd.movement.capability == domain::LocomotionCapability::FullGrounded) {
         const domain::Vec3 delta{
-            cmd.movement.ground_forward * kGroundedSpeedMps * dt_seconds,
-            cmd.movement.ground_strafe * kGroundedSpeedMps * dt_seconds,
+            cmd.movement.ground_forward * kGroundedSpeedCmPerSec * dt_seconds,
+            cmd.movement.ground_strafe * kGroundedSpeedCmPerSec * dt_seconds,
             0.0f,
         };
-        local->pose.position += delta;
+        local->pose.position_cm += delta;
       } else if (cmd.movement.capability == domain::LocomotionCapability::ZeroGThrusterActive &&
                  domain::LengthSquared(cmd.movement.thrust_vector) > 0.0f) {
-        local->pose.velocity += cmd.movement.thrust_vector * (kThrusterVelocityGain * dt_seconds);
-        const float next_fuel = local->thruster.continuous_fuel - kThrusterBurnPerStep;
-        local->thruster.continuous_fuel = next_fuel > 0.0f ? next_fuel : 0.0f;
-        local->thruster.status = (local->thruster.continuous_fuel > 0.0f)
+        local->pose.velocity_cm_per_sec +=
+            cmd.movement.thrust_vector * (kThrusterVelocityGainCmPerSec2 * dt_seconds);
+        const std::int32_t next_fuel = local->thruster.continuous_fuel_units - kThrusterBurnPerStepUnits;
+        local->thruster.continuous_fuel_units = next_fuel > 0 ? next_fuel : 0;
+        local->thruster.status = (local->thruster.continuous_fuel_units > 0)
                                      ? domain::ThrusterStatus::Thrusting
                                      : domain::ThrusterStatus::Depleted;
       }
     }
 
     if (is_zero_g) {
-      local->pose.position += local->pose.velocity * dt_seconds;
+      local->pose.position_cm += local->pose.velocity_cm_per_sec * dt_seconds;
     }
   }
 
@@ -201,19 +215,19 @@ auto LoopbackServerStub::StepAuthoritativeTick(
   if (enemy != nullptr) {
     bool in_active_volume = false;
     for (const domain::AntiGravityVolumeState& volume : anti_gravity_volumes_) {
-      if (volume.phase != domain::AntiGravityVolumePhase::Active || volume.radius_m <= 0.0f) {
+      if (volume.phase != domain::AntiGravityVolumePhase::Active || volume.radius_cm <= 0) {
         continue;
       }
-      const float radius_sq = volume.radius_m * volume.radius_m;
-      if (domain::DistanceSquared(enemy->pose.position, volume.center) <= radius_sq) {
+      const float radius_cm = static_cast<float>(volume.radius_cm);
+      if (domain::DistanceSquared(enemy->pose.position_cm, volume.center_cm) <= (radius_cm * radius_cm)) {
         in_active_volume = true;
         break;
       }
     }
 
     if (in_active_volume) {
-      enemy->pose.position.z += kAntiGravityLiftStepM;
-      enemy->elevation_above_cover_m += kAntiGravityLiftStepM;
+      enemy->pose.position_cm.z += kAntiGravityLiftStepCm;
+      enemy->elevation_above_cover_cm += static_cast<std::int32_t>(kAntiGravityLiftStepCm);
       enemy->cover_state = domain::CoverState::FlushedByAntiGravity;
       enemy->ground_contact = domain::GroundContactState::Floating;
     } else if (anti_gravity_volumes_.empty() &&

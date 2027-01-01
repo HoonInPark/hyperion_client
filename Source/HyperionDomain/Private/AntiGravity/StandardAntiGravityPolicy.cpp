@@ -28,6 +28,10 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
     const AntiGravityTargetContext& target,
     const std::vector<AntiGravityVolumeState>& volumes,
     const AntiGravityRuleConfig& rule_cfg) const -> CoverState {
+  if (target.evaluation_mode == CoverEvaluationMode::TrustServerAuthoritative) {
+    return target.server_cover_state;
+  }
+
   if (target.server_cover_state == CoverState::FlushedByAntiGravity) {
     return CoverState::FlushedByAntiGravity;
   }
@@ -37,7 +41,12 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
   }
 
   for (const AntiGravityVolumeState& volume : volumes) {
-    if (volume.radius_m <= 0.0f) {
+    if (volume.radius_cm <= 0) {
+      continue;
+    }
+
+    if (target.sector_id != kInvalidSectorId && volume.sector_id != kInvalidSectorId &&
+        target.sector_id != volume.sector_id) {
       continue;
     }
 
@@ -45,14 +54,14 @@ auto StandardAntiGravityPolicy::EvaluateCoverState(
       continue;
     }
 
-    const float radius_sq = volume.radius_m * volume.radius_m;
-    if (DistanceSquared(target.position, volume.center) > radius_sq) {
+    const float radius_cm = static_cast<float>(volume.radius_cm);
+    if (DistanceSquared(target.position_cm, volume.center_cm) > (radius_cm * radius_cm)) {
       continue;
     }
 
-    const bool lifted_above_cover = target.elevation_above_cover_m >= rule_cfg.flush_lift_height_threshold_m;
-    const bool strong_lift_active = volume.lift_acceleration >= rule_cfg.flush_min_lift_acceleration;
-    if (lifted_above_cover || strong_lift_active) {
+    const bool lifted_above_cover =
+        target.elevation_above_cover_cm >= rule_cfg.flush_lift_height_threshold_cm;
+    if (rule_cfg.flush_cover_immediately_in_field || lifted_above_cover) {
       return CoverState::FlushedByAntiGravity;
     }
   }
@@ -67,7 +76,7 @@ auto StandardAntiGravityPolicy::CanThrowGrenade(
     return GrenadeThrowCheck::RequestPending;
   }
 
-  if (inventory.remaining_grenades == 0) {
+  if (inventory.remaining_grenades <= 0) {
     return GrenadeThrowCheck::NoGrenadesRemaining;
   }
 

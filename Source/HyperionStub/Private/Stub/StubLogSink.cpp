@@ -80,6 +80,8 @@ auto CapabilityLabel(domain::LocomotionCapability cap) -> std::string_view {
       return "SuspendedNoMovement(부유·이동 불가)";
     case domain::LocomotionCapability::SuspendedThrusterEscape:
       return "SuspendedThrusterEscape(부유 탈출 추진)";
+    case domain::LocomotionCapability::EliminatedNoInput:
+      return "EliminatedNoInput(사망·입력 차단)";
   }
   return "알 수 없는 이동 능력";
 }
@@ -134,6 +136,12 @@ auto ActionKindLabel(domain::DiscreteActionKind kind) -> std::string_view {
       return "추진체 카트리지 재장전";
     case domain::DiscreteActionKind::ThrowAntiGravityGrenade:
       return "반중력 수류탄 투척";
+    case domain::DiscreteActionKind::FireWeapon:
+      return "무기 사격";
+    case domain::DiscreteActionKind::ReloadWeapon:
+      return "무기 재장전";
+    case domain::DiscreteActionKind::ThrusterManeuver:
+      return "추진체 기동";
   }
   return "알 수 없는 액션";
 }
@@ -152,6 +160,10 @@ auto RejectionLabel(domain::CommandRejectionReason reason) -> std::string_view {
       return "중복 시퀀스";
     case domain::CommandRejectionReason::OutOfSyncTick:
       return "틱 불일치";
+    case domain::CommandRejectionReason::InvalidTimestamp:
+      return "잘못된 타임스탬프";
+    case domain::CommandRejectionReason::ActorEliminated:
+      return "사망 상태";
     case domain::CommandRejectionReason::ServerDenied:
       return "서버 거부";
   }
@@ -164,6 +176,8 @@ auto DispatchStatusLabel(domain::CommandDispatchStatus status) -> std::string_vi
       return "Sent";
     case domain::CommandDispatchStatus::NoAuthoritativeSnapshot:
       return "NoAuthoritativeSnapshot";
+    case domain::CommandDispatchStatus::ActorEliminated:
+      return "ActorEliminated";
     case domain::CommandDispatchStatus::DispatcherMissing:
       return "DispatcherMissing";
     case domain::CommandDispatchStatus::DispatchFailed:
@@ -184,6 +198,8 @@ auto ReloadBlockLabel(domain::ThrusterReloadCheck check) -> std::string_view {
       return "AlreadyReloading";
     case domain::ThrusterReloadCheck::RequestPending:
       return "RequestPending(중복 요청 차단)";
+    case domain::ThrusterReloadCheck::ActorEliminated:
+      return "ActorEliminated";
   }
   return "Unknown";
 }
@@ -198,6 +214,8 @@ auto GrenadeBlockLabel(domain::GrenadeThrowCheck check) -> std::string_view {
       return "OnCooldown";
     case domain::GrenadeThrowCheck::RequestPending:
       return "RequestPending(중복 요청 차단)";
+    case domain::GrenadeThrowCheck::ActorEliminated:
+      return "ActorEliminated";
   }
   return "Unknown";
 }
@@ -215,7 +233,12 @@ auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
       out_ << "중력 상태 변화: " << RegionLabel(event.environment_region) << " | "
            << GravityModeLabel(event.previous_gravity_mode) << " -> "
            << GravityModeLabel(event.current_gravity_mode) << " (원인: "
-           << GravityCauseLabel(event.gravity_cause) << ")\n";
+           << GravityCauseLabel(event.gravity_cause) << ", " << event.gravity_mg << "mG)\n";
+      return;
+    case domain::DomainEventKind::GravityTransitionWarning:
+      out_ << "중력 전환 경고: sector=" << event.sector_id
+           << " upcoming=" << event.gravity_mg << "mG"
+           << " remaining=" << event.duration_ms << "ms\n";
       return;
     case domain::DomainEventKind::ControlModeChanged:
       out_ << "조작 모드 전환(플레이어 #" << event.entity_id << "): "
@@ -228,9 +251,13 @@ auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
            << ThrusterStatusLabel(event.previous_thruster_status) << " -> "
            << ThrusterStatusLabel(event.current_thruster_status) << '\n';
       return;
+    case domain::DomainEventKind::AntiGravityGrenadeThrown:
+      out_ << "반중력 수류탄 투척: grenade=" << event.volume_id
+           << " (시전자 #" << event.entity_id << ", 잔탄=" << event.value_a << ")\n";
+      return;
     case domain::DomainEventKind::AntiGravityVolumeSpawned:
       out_ << "반중력 볼륨 생성: volume=" << event.volume_id
-           << " (시전자 #" << event.entity_id << ")\n";
+           << " (시전자 #" << event.entity_id << ", " << event.gravity_mg << "mG)\n";
       return;
     case domain::DomainEventKind::AntiGravityVolumeExpired:
       out_ << "반중력 볼륨 소멸: volume=" << event.volume_id
@@ -239,6 +266,39 @@ auto StubLogSink::OnDomainEvent(const domain::DomainEvent& event) -> void {
     case domain::DomainEventKind::EntityCoverFlushed:
       out_ << "엄폐 해제 감지: 적/대상 #" << event.entity_id
            << "이(가) 반중력장에 의해 엄폐물 위로 떠올라 노출됨\n";
+      return;
+    case domain::DomainEventKind::WeaponFired:
+      out_ << "무기 발사: 사수 #" << event.entity_id
+           << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
+      return;
+    case domain::DomainEventKind::WeaponReloadStarted:
+      out_ << "무기 재장전 시작: #" << event.entity_id << " (" << event.duration_ms << "ms)\n";
+      return;
+    case domain::DomainEventKind::WeaponReloadCompleted:
+      out_ << "무기 재장전 완료: #" << event.entity_id
+           << " 탄창=" << event.value_a << " 예비탄=" << event.value_b << '\n';
+      return;
+    case domain::DomainEventKind::WeaponProjectileLaunched:
+      out_ << "무기 투사체 발사: projectile=" << event.volume_id
+           << " 사수 #" << event.entity_id << '\n';
+      return;
+    case domain::DomainEventKind::WeaponProjectileExpired:
+      out_ << "무기 투사체 만료: projectile=" << event.volume_id << '\n';
+      return;
+    case domain::DomainEventKind::ShotResolved:
+      out_ << "사격 판정: 사수 #" << event.entity_id
+           << " -> 대상 #" << event.secondary_entity_id
+           << " damage=" << event.value_a << '\n';
+      return;
+    case domain::DomainEventKind::CombatantDamaged:
+      out_ << "전투원 피격: #" << event.secondary_entity_id
+           << " shield_dmg=" << event.value_a
+           << " hp_dmg=" << event.value_b
+           << " 남은체력=" << event.value_c << '\n';
+      return;
+    case domain::DomainEventKind::CombatantEliminated:
+      out_ << "전투원 처치: killer=#" << event.entity_id
+           << " victim=#" << event.secondary_entity_id << '\n';
       return;
     case domain::DomainEventKind::CommandAcknowledged:
       out_ << "서버 명령 승인(ACK): seq=" << event.input_sequence << " | "
@@ -273,7 +333,8 @@ auto StubLogSink::LogSnapshotIngested(
     return;
   }
 
-  out_ << "반영 완료(Accepted), 볼륨 " << snapshot.anti_gravity_volumes.size() << "개\n";
+  out_ << "반영 완료(Accepted), 플레이어 " << snapshot.players.size()
+       << "명, 볼륨 " << snapshot.anti_gravity_volumes.size() << "개\n";
 }
 
 auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& result) -> void {
@@ -291,6 +352,9 @@ auto StubLogSink::LogCommandSubmission(const domain::CommandSubmissionResult& re
 
   if (cmd.fire_requested) {
     out_ << " [사격]";
+  }
+  if (cmd.reload_weapon_requested) {
+    out_ << " [무기 재장전 요청]";
   }
   if (cmd.reload_thruster_requested) {
     out_ << " [카트리지 재장전 요청]";
@@ -321,9 +385,10 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
   if (view.local_player.has_value()) {
     const domain::PlayerRenderView& local = view.local_player.value();
     out_ << "  로컬 플레이어 #" << local.entity_id
-         << " pos=(" << local.pose.position.x << ", " << local.pose.position.y << ", " << local.pose.position.z << ")"
+         << " pos_cm=(" << local.pose.position_cm.x << ", " << local.pose.position_cm.y << ", " << local.pose.position_cm.z << ")"
+         << " hp=" << local.health << "/" << local.max_health
          << " mode=" << ControlModeLabel(local.control_mode)
-         << " 연료=" << local.thruster.continuous_fuel << "/" << local.thruster.max_fuel
+         << " 연료=" << local.thruster.continuous_fuel_units << "/" << local.thruster.max_fuel_units
          << " 카트리지=" << local.thruster.reserve_cartridges
          << " HUD=" << HudAlertLabel(local.thruster_alert) << '\n';
   }
@@ -333,7 +398,8 @@ auto StubLogSink::LogRenderView(const domain::WorldRenderView& view) -> void {
       continue;
     }
     out_ << "  원격 대상 #" << player.entity_id
-         << " pos=(" << player.pose.position.x << ", " << player.pose.position.y << ", " << player.pose.position.z << ")"
+         << " pos_cm=(" << player.pose.position_cm.x << ", " << player.pose.position_cm.y << ", " << player.pose.position_cm.z << ")"
+         << " hp=" << player.health << "/" << player.max_health
          << " cover=" << CoverStateLabel(player.cover_state) << '\n';
   }
 

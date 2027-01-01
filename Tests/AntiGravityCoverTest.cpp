@@ -6,25 +6,31 @@ using namespace hyperion::domain;
 HYPERION_TEST(CoverFlushingRespectsVolumeStateAndRadius) {
   StandardAntiGravityPolicy policy;
   AntiGravityRuleConfig cfg{};
-  cfg.flush_lift_height_threshold_m = 0.6f;
-  cfg.flush_min_lift_acceleration = 4.0f;
+  cfg.flush_cover_immediately_in_field = false;
+  cfg.flush_lift_height_threshold_cm = 60;
 
   AntiGravityVolumeState vol{};
   vol.volume_id = 1;
   vol.owner_entity_id = 10;
   vol.owner_team_id = 1;
-  vol.center = Vec3{0.0f, 0.0f, 0.0f};
-  vol.radius_m = 4.0f;
-  vol.lift_acceleration = 5.0f;
+  vol.sector_id = 1;
+  vol.center_cm = Vec3{0.0f, 0.0f, 0.0f};
+  vol.radius_cm = 400;
+  vol.lift_gravity_mg = kDefaultAntiGravityMg;
   vol.phase = AntiGravityVolumePhase::Active;
 
   AntiGravityTargetContext enemy_in_cover{};
   enemy_in_cover.entity_id = 20;
   enemy_in_cover.team_id = 2;
-  enemy_in_cover.position = Vec3{2.0f, 0.0f, 0.0f};
+  enemy_in_cover.sector_id = 1;
+  enemy_in_cover.position_cm = Vec3{200.0f, 0.0f, 0.0f};
   enemy_in_cover.server_cover_state = CoverState::InCover;
-  enemy_in_cover.elevation_above_cover_m = 0.1f;
+  enemy_in_cover.elevation_above_cover_cm = 10;
+  enemy_in_cover.evaluation_mode = CoverEvaluationMode::EvaluateAgainstVolumes;
 
+  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg), CoverState::InCover);
+
+  cfg.flush_cover_immediately_in_field = true;
   EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg),
             CoverState::FlushedByAntiGravity);
 
@@ -33,16 +39,17 @@ HYPERION_TEST(CoverFlushingRespectsVolumeStateAndRadius) {
   EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {arming_vol}, cfg), CoverState::InCover);
 
   AntiGravityTargetContext outside_enemy = enemy_in_cover;
-  outside_enemy.position = Vec3{4.5f, 0.0f, 0.0f};
+  outside_enemy.position_cm = Vec3{450.0f, 0.0f, 0.0f};
   EXPECT_EQ(policy.EvaluateCoverState(outside_enemy, {vol}, cfg), CoverState::InCover);
 
-  AntiGravityVolumeState weak_vol = vol;
-  weak_vol.lift_acceleration = 2.0f;
-  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {weak_vol}, cfg), CoverState::InCover);
-
-  enemy_in_cover.elevation_above_cover_m = 0.6f;
-  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {weak_vol}, cfg),
+  cfg.flush_cover_immediately_in_field = false;
+  enemy_in_cover.elevation_above_cover_cm = 60;
+  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg),
             CoverState::FlushedByAntiGravity);
+
+  enemy_in_cover.evaluation_mode = CoverEvaluationMode::TrustServerAuthoritative;
+  enemy_in_cover.server_cover_state = CoverState::InCover;
+  EXPECT_EQ(policy.EvaluateCoverState(enemy_in_cover, {vol}, cfg), CoverState::InCover);
 }
 
 HYPERION_TEST(TeamRulesAndServerAuthoritativeFlushedState) {
@@ -56,15 +63,19 @@ HYPERION_TEST(TeamRulesAndServerAuthoritativeFlushedState) {
   vol.volume_id = 2;
   vol.owner_entity_id = 10;
   vol.owner_team_id = 1;
-  vol.center = Vec3{0.0f, 0.0f, 0.0f};
-  vol.radius_m = 4.0f;
-  vol.lift_acceleration = 9.0f;
+  vol.sector_id = 1;
+  vol.center_cm = Vec3{0.0f, 0.0f, 0.0f};
+  vol.radius_cm = 400;
+  vol.lift_gravity_mg = kDefaultAntiGravityMg;
   vol.phase = AntiGravityVolumePhase::Active;
 
-  AntiGravityTargetContext owner{10, 1, Vec3{}, CoverState::InCover, 1.0f};
-  AntiGravityTargetContext ally{11, 1, Vec3{}, CoverState::InCover, 1.0f};
-  AntiGravityTargetContext server_flushed{11, 1, Vec3{99.0f, 0.0f, 0.0f},
-                                          CoverState::FlushedByAntiGravity, 0.0f};
+  AntiGravityTargetContext owner{10, 1, 1, Vec3{}, CoverState::InCover, 100,
+                                 CoverEvaluationMode::EvaluateAgainstVolumes};
+  AntiGravityTargetContext ally{11, 1, 1, Vec3{}, CoverState::InCover, 100,
+                                CoverEvaluationMode::EvaluateAgainstVolumes};
+  AntiGravityTargetContext server_flushed{11, 1, 1, Vec3{9900.0f, 0.0f, 0.0f},
+                                          CoverState::FlushedByAntiGravity, 0,
+                                          CoverEvaluationMode::EvaluateAgainstVolumes};
 
   EXPECT_EQ(policy.EvaluateCoverState(owner, {vol}, cfg), CoverState::InCover);
   EXPECT_EQ(policy.EvaluateCoverState(ally, {vol}, cfg), CoverState::InCover);
@@ -74,7 +85,7 @@ HYPERION_TEST(TeamRulesAndServerAuthoritativeFlushedState) {
 
 HYPERION_TEST(GrenadeThrowChecksEnforcePendingCountAndCooldown) {
   StandardAntiGravityPolicy policy;
-  AntiGravityGrenadeInventory inv{2, 3, 0};
+  AntiGravityGrenadeInventory inv{2, 4, 0};
 
   EXPECT_EQ(policy.CanThrowGrenade(inv, false), GrenadeThrowCheck::Allowed);
   EXPECT_EQ(policy.CanThrowGrenade(inv, true), GrenadeThrowCheck::RequestPending);

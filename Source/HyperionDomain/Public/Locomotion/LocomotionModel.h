@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "Core/DomainExport.h"
+#include "Core/DomainIds.h"
 #include "Core/Math.h"
 
 namespace hyperion::domain {
@@ -19,12 +20,20 @@ enum class GroundContactState : std::uint8_t {
   Floating,
 };
 
+enum class ThrusterManeuver : std::uint8_t {
+  Translate,
+  Boost,
+  Brake,
+  Stabilize,
+};
+
 enum class LocomotionCapability : std::uint8_t {
   FullGrounded,
   ZeroGThrusterActive,
   ZeroGDriftOnly,
   SuspendedNoMovement,
   SuspendedThrusterEscape,
+  EliminatedNoInput,
 };
 
 struct HYPERIONDOMAIN_API RawPlayerInput {
@@ -32,11 +41,17 @@ struct HYPERIONDOMAIN_API RawPlayerInput {
   float move_strafe = 0.0f;
   float thrust_vertical = 0.0f;
   float roll_axis = 0.0f;
+  Vec3 aim_origin_cm{};
+  Vec3 aim_direction{1.0f, 0.0f, 0.0f};
+  ThrusterManeuver thruster_maneuver = ThrusterManeuver::Translate;
+  Milliseconds thruster_duration_ms = 0;
+  WeaponId weapon_id = 1;
   bool jump_pressed = false;
   bool crouch_cover_pressed = false;
   bool sprint_pressed = false;
   bool stabilize_pressed = false;
   bool fire_pressed = false;
+  bool reload_weapon_pressed = false;
   bool reload_thruster_pressed = false;
   bool throw_anti_gravity_grenade_pressed = false;
 };

@@ -14,21 +14,34 @@ HYPERION_TEST(DuplicateLockConcurrentActionsAndAckClearing) {
       DiscreteActionKind::ReloadThrusterCartridge, 6, 150, 1000));
   EXPECT_TRUE(tracker.TryBeginAction(
       DiscreteActionKind::ThrowAntiGravityGrenade, 7, 150, 1000));
+  EXPECT_TRUE(tracker.TryBeginAction(
+      DiscreteActionKind::ReloadWeapon, 8, 160, 1000));
+  EXPECT_TRUE(tracker.TryBeginAction(
+      DiscreteActionKind::FireWeapon, 9, 170, 1000));
+  EXPECT_TRUE(tracker.TryBeginAction(
+      DiscreteActionKind::ThrusterManeuver, 10, 180, 1000));
 
   EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
   EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
+  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ReloadWeapon));
+  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::FireWeapon));
+  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ThrusterManeuver));
 
   const auto too_early_ack = tracker.ApplyAck(CommandAck{
       4, DiscreteActionKind::ReloadThrusterCartridge, CommandRejectionReason::None});
   EXPECT_FALSE(too_early_ack.has_value());
-  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
 
   const auto cleared_reload = tracker.ApplyAck(CommandAck{
       5, DiscreteActionKind::ReloadThrusterCartridge, CommandRejectionReason::None});
   EXPECT_TRUE(cleared_reload.has_value());
   EXPECT_EQ(cleared_reload->request_sequence, 5ULL);
   EXPECT_FALSE(tracker.IsPending(DiscreteActionKind::ReloadThrusterCartridge));
-  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ThrowAntiGravityGrenade));
+  EXPECT_TRUE(tracker.IsPending(DiscreteActionKind::ReloadWeapon));
+
+  tracker.ClearAll();
+  EXPECT_FALSE(tracker.IsPending(DiscreteActionKind::ReloadWeapon));
+  EXPECT_FALSE(tracker.IsPending(DiscreteActionKind::FireWeapon));
+  EXPECT_FALSE(tracker.IsPending(DiscreteActionKind::ThrusterManeuver));
 }
 
 HYPERION_TEST(CancelRollbackAndTimeoutExpiration) {

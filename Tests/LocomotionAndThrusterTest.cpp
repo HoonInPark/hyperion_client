@@ -51,8 +51,8 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
   raw.stabilize_pressed = true;
 
   ThrusterState active_thruster{};
-  active_thruster.continuous_fuel = 50.0f;
-  active_thruster.max_fuel = 100.0f;
+  active_thruster.continuous_fuel_units = 5000;
+  active_thruster.max_fuel_units = 10000;
   active_thruster.reserve_cartridges = 2;
   active_thruster.status = ThrusterStatus::Ready;
 
@@ -77,7 +77,7 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
   EXPECT_NEAR(zero_g.ground_forward, 0.0f, 1e-5f);
 
   ThrusterState depleted = active_thruster;
-  depleted.continuous_fuel = 0.0f;
+  depleted.continuous_fuel_units = 0;
   depleted.status = ThrusterStatus::Depleted;
   const SanitizedMovementInput drift = locomotion.SanitizeMovementInput(
       ControlMode::ZeroGThruster, raw, depleted, thruster_policy, rule_cfg);
@@ -100,20 +100,21 @@ HYPERION_TEST(InputSanitizationAndNormalizationAcrossModes) {
 HYPERION_TEST(ThrusterReloadAlertsAndBurnEstimate) {
   StandardThrusterPolicy policy;
   ThrusterPolicyConfig cfg{};
-  cfg.low_fuel_ratio_threshold = 0.25f;
-  cfg.fuel_burn_per_second_full_throttle = 20.0f;
-  cfg.min_fuel_epsilon = 0.001f;
+  cfg.low_fuel_ratio_permille = 250;
+  cfg.translate_units_per_sec = 2000;
+  cfg.boost_units_per_sec = 5000;
 
   ThrusterState state{};
-  state.continuous_fuel = 100.0f;
-  state.max_fuel = 100.0f;
+  state.continuous_fuel_units = 10000;
+  state.max_fuel_units = 10000;
   state.reserve_cartridges = 2;
   state.status = ThrusterStatus::Ready;
   EXPECT_EQ(policy.CanReloadCartridge(state, false), ThrusterReloadCheck::FuelAlreadyFull);
   EXPECT_EQ(policy.EvaluateHudAlert(state, cfg), ThrusterHudAlert::Nominal);
-  EXPECT_EQ(policy.EstimateRemainingBurnMs(state, 0.5f, cfg), 10000);
+  EXPECT_EQ(policy.EstimateRemainingBurnMs(state, ThrusterManeuver::Translate, 0.5f, cfg), 10000);
+  EXPECT_EQ(policy.EstimateRemainingBurnMs(state, ThrusterManeuver::Boost, 1.0f, cfg), 2000);
 
-  state.continuous_fuel = 20.0f;
+  state.continuous_fuel_units = 2000;
   EXPECT_EQ(policy.EvaluateHudAlert(state, cfg), ThrusterHudAlert::LowFuel);
   EXPECT_EQ(policy.CanReloadCartridge(state, true), ThrusterReloadCheck::RequestPending);
   EXPECT_EQ(policy.CanReloadCartridge(state, false), ThrusterReloadCheck::Allowed);
@@ -122,14 +123,14 @@ HYPERION_TEST(ThrusterReloadAlertsAndBurnEstimate) {
   EXPECT_EQ(policy.CanReloadCartridge(state, false), ThrusterReloadCheck::AlreadyReloading);
   EXPECT_EQ(policy.EvaluateHudAlert(state, cfg), ThrusterHudAlert::Reloading);
 
-  state.continuous_fuel = 0.0f;
+  state.continuous_fuel_units = 0;
   state.status = ThrusterStatus::Depleted;
   EXPECT_EQ(policy.EvaluateHudAlert(state, cfg), ThrusterHudAlert::DepletedCartridgeAvailable);
 
   state.reserve_cartridges = 0;
   EXPECT_EQ(policy.CanReloadCartridge(state, false), ThrusterReloadCheck::NoCartridgesRemaining);
   EXPECT_EQ(policy.EvaluateHudAlert(state, cfg), ThrusterHudAlert::DepletedNoCartridges);
-  EXPECT_EQ(policy.EstimateRemainingBurnMs(state, 1.0f, cfg), 0);
+  EXPECT_EQ(policy.EstimateRemainingBurnMs(state, ThrusterManeuver::Translate, 1.0f, cfg), 0);
 }
 
 auto main() -> int {

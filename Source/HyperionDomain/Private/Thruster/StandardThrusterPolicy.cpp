@@ -4,6 +4,24 @@
 
 namespace hyperion::domain {
 
+namespace {
+
+auto BurnRateForManeuver(ThrusterManeuver maneuver, const ThrusterPolicyConfig& cfg) -> std::int32_t {
+  switch (maneuver) {
+    case ThrusterManeuver::Translate:
+      return cfg.translate_units_per_sec;
+    case ThrusterManeuver::Boost:
+      return cfg.boost_units_per_sec;
+    case ThrusterManeuver::Brake:
+      return cfg.brake_units_per_sec;
+    case ThrusterManeuver::Stabilize:
+      return cfg.stabilize_units_per_sec;
+  }
+  return cfg.translate_units_per_sec;
+}
+
+}
+
 auto StandardThrusterPolicy::CanThrust(
     ControlMode mode,
     const ThrusterState& thruster,
@@ -23,7 +41,7 @@ auto StandardThrusterPolicy::CanThrust(
     return ThrusterUseCheck::Disabled;
   }
 
-  if (thruster.continuous_fuel <= 0.0f || thruster.status == ThrusterStatus::Depleted) {
+  if (thruster.continuous_fuel_units <= 0 || thruster.status == ThrusterStatus::Depleted) {
     return ThrusterUseCheck::NoFuel;
   }
 
@@ -41,11 +59,11 @@ auto StandardThrusterPolicy::CanReloadCartridge(
     return ThrusterReloadCheck::AlreadyReloading;
   }
 
-  if (thruster.reserve_cartridges == 0) {
+  if (thruster.reserve_cartridges <= 0) {
     return ThrusterReloadCheck::NoCartridgesRemaining;
   }
 
-  if (thruster.max_fuel <= 0.0f || thruster.continuous_fuel >= thruster.max_fuel) {
+  if (thruster.max_fuel_units <= 0 || thruster.continuous_fuel_units >= thruster.max_fuel_units) {
     return ThrusterReloadCheck::FuelAlreadyFull;
   }
 
@@ -59,16 +77,17 @@ auto StandardThrusterPolicy::EvaluateHudAlert(
     return ThrusterHudAlert::Reloading;
   }
 
-  if (thruster.continuous_fuel <= cfg.min_fuel_epsilon) {
+  if (thruster.continuous_fuel_units <= 0) {
     if (thruster.reserve_cartridges > 0) {
       return ThrusterHudAlert::DepletedCartridgeAvailable;
     }
     return ThrusterHudAlert::DepletedNoCartridges;
   }
 
-  if (thruster.max_fuel > 0.0f) {
-    const float ratio = thruster.continuous_fuel / thruster.max_fuel;
-    if (ratio <= cfg.low_fuel_ratio_threshold) {
+  if (thruster.max_fuel_units > 0) {
+    const std::int64_t permille =
+        (static_cast<std::int64_t>(thruster.continuous_fuel_units) * 1000) / thruster.max_fuel_units;
+    if (permille <= cfg.low_fuel_ratio_permille) {
       return ThrusterHudAlert::LowFuel;
     }
   }
@@ -78,15 +97,17 @@ auto StandardThrusterPolicy::EvaluateHudAlert(
 
 auto StandardThrusterPolicy::EstimateRemainingBurnMs(
     const ThrusterState& thruster,
+    ThrusterManeuver maneuver,
     float throttle_magnitude,
     const ThrusterPolicyConfig& cfg) const -> Milliseconds {
   const float throttle = Clamp01(throttle_magnitude);
-  if (thruster.continuous_fuel <= 0.0f || throttle <= 0.0f || cfg.fuel_burn_per_second_full_throttle <= 0.0f) {
+  const std::int32_t units_per_sec = BurnRateForManeuver(maneuver, cfg);
+  if (thruster.continuous_fuel_units <= 0 || throttle <= 0.0f || units_per_sec <= 0) {
     return 0;
   }
 
-  const float burn_rate = cfg.fuel_burn_per_second_full_throttle * throttle;
-  const float remaining_seconds = thruster.continuous_fuel / burn_rate;
+  const float burn_rate = static_cast<float>(units_per_sec) * throttle;
+  const float remaining_seconds = static_cast<float>(thruster.continuous_fuel_units) / burn_rate;
   return static_cast<Milliseconds>(remaining_seconds * 1000.0f);
 }
 

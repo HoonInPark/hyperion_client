@@ -26,6 +26,7 @@ class HYPERIONDOMAIN_API SnapshotBuffer final {
   auto OldestTimeMs() const -> std::optional<Milliseconds>;
   auto LatestTimeMs() const -> std::optional<Milliseconds>;
   auto Size() const -> std::size_t;
+  auto SetCapacity(std::size_t max_snapshots) -> void;
   auto Clear() -> void;
 
  private:

@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "Core/DomainExport.h"
+#include "Core/DomainIds.h"
 
 namespace hyperion::domain {
 
@@ -20,6 +21,7 @@ enum class ThrusterUseCheck : std::uint8_t {
   NoFuel,
   ReloadingCartridge,
   Disabled,
+  ActorEliminated,
 };
 
 enum class ThrusterReloadCheck : std::uint8_t {
@@ -28,6 +30,7 @@ enum class ThrusterReloadCheck : std::uint8_t {
   FuelAlreadyFull,
   AlreadyReloading,
   RequestPending,
+  ActorEliminated,
 };
 
 enum class ThrusterHudAlert : std::uint8_t {
@@ -39,17 +42,21 @@ enum class ThrusterHudAlert : std::uint8_t {
 };
 
 struct HYPERIONDOMAIN_API ThrusterState {
-  float continuous_fuel = 0.0f;
-  float max_fuel = 100.0f;
-  std::uint32_t reserve_cartridges = 0;
-  std::uint32_t max_reserve_cartridges = 3;
+  std::int32_t continuous_fuel_units = 0;
+  std::int32_t max_fuel_units = 10000;
+  std::int32_t reserve_cartridges = 0;
+  std::int32_t max_reserve_cartridges = 4;
   ThrusterStatus status = ThrusterStatus::InactiveInGravity;
+  Milliseconds reload_remaining_ms = 0;
 };
 
 struct HYPERIONDOMAIN_API ThrusterPolicyConfig {
-  float low_fuel_ratio_threshold = 0.25f;
-  float fuel_burn_per_second_full_throttle = 15.0f;
-  float min_fuel_epsilon = 0.001f;
+  std::int32_t low_fuel_ratio_permille = 250;
+  std::int32_t translate_units_per_sec = 1000;
+  std::int32_t boost_units_per_sec = 2500;
+  std::int32_t brake_units_per_sec = 800;
+  std::int32_t stabilize_units_per_sec = 500;
+  Milliseconds reload_duration_ms = 1500;
 };
 
 }

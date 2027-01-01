@@ -14,13 +14,15 @@ auto MakeGravity(
     domain::EnvironmentRegionKind region,
     domain::GravityFieldMode mode,
     domain::GravityCause cause,
-    domain::Vec3 accel,
+    domain::Vec3 accel_cm_s2,
+    domain::MilliG gravity_mg,
     domain::Milliseconds transition_remaining_ms = 0) -> domain::GlobalGravityState {
   domain::GlobalGravityState state{};
   state.region = region;
   state.mode = mode;
   state.cause = cause;
-  state.acceleration = accel;
+  state.acceleration_cm_per_sec2 = accel_cm_s2;
+  state.gravity_mg = gravity_mg;
   state.transition_remaining_ms = transition_remaining_ms;
   return state;
 }
@@ -75,28 +77,33 @@ auto StubScenarioRunner::RunDefaultScenario() -> StubScenarioSummary {
       domain::EnvironmentRegionKind::Starship,
       domain::GravityFieldMode::Normal,
       domain::GravityCause::StarshipGenerator,
-      domain::Vec3{0.0f, 0.0f, -9.81f});
+      domain::Vec3{0.0f, 0.0f, -981.0f},
+      domain::kEarthStandardGravityMg);
   const domain::GlobalGravityState starship_warning = MakeGravity(
       domain::EnvironmentRegionKind::Starship,
       domain::GravityFieldMode::TransitioningToZeroG,
       domain::GravityCause::StarshipGeneratorOffline,
-      domain::Vec3{0.0f, 0.0f, -3.5f},
+      domain::Vec3{0.0f, 0.0f, -350.0f},
+      350,
       200);
   const domain::GlobalGravityState starship_zero_g = MakeGravity(
       domain::EnvironmentRegionKind::Starship,
       domain::GravityFieldMode::ZeroGravity,
       domain::GravityCause::StarshipGeneratorOffline,
-      domain::Vec3{0.0f, 0.0f, 0.0f});
+      domain::Vec3{0.0f, 0.0f, 0.0f},
+      domain::kZeroGravityMg);
   const domain::GlobalGravityState elevator_zero_g = MakeGravity(
       domain::EnvironmentRegionKind::EarthCoreElevator,
       domain::GravityFieldMode::ZeroGravity,
       domain::GravityCause::EarthCoreElevatorTransit,
-      domain::Vec3{0.0f, 0.0f, 0.0f});
+      domain::Vec3{0.0f, 0.0f, 0.0f},
+      domain::kZeroGravityMg);
   const domain::GlobalGravityState colony_normal = MakeGravity(
       domain::EnvironmentRegionKind::ColonyPlanet,
       domain::GravityFieldMode::Normal,
       domain::GravityCause::PlanetaryDefault,
-      domain::Vec3{0.0f, 0.0f, -3.72f});
+      domain::Vec3{0.0f, 0.0f, -372.8f},
+      domain::kDefaultColonyGravityMg);
 
   sink->LogStageBanner("Stage 1: 우주선 정상 중력 교전 & 반중력 수류탄 엄폐 해제");
   record_ingest(server->BuildCurrentSnapshot());

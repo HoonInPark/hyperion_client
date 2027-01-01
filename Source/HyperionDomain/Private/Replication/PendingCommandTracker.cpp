@@ -2,15 +2,20 @@
 
 namespace hyperion::domain {
 
-auto PendingCommandTracker::SlotIndex(DiscreteActionKind kind) const -> std::size_t {
-  if (kind == DiscreteActionKind::ReloadThrusterCartridge) {
-    return 0;
+auto PendingCommandTracker::SlotIndex(DiscreteActionKind kind) const -> std::optional<std::size_t> {
+  const std::size_t idx = static_cast<std::size_t>(kind);
+  if (idx >= pending_slots_.size()) {
+    return std::nullopt;
   }
-  return 1;
+  return idx;
 }
 
 auto PendingCommandTracker::IsPending(DiscreteActionKind kind) const -> bool {
-  return pending_slots_[SlotIndex(kind)].has_value();
+  const std::optional<std::size_t> idx = SlotIndex(kind);
+  if (!idx.has_value()) {
+    return false;
+  }
+  return pending_slots_[idx.value()].has_value();
 }
 
 auto PendingCommandTracker::TryBeginAction(
@@ -22,13 +27,17 @@ auto PendingCommandTracker::TryBeginAction(
     return false;
   }
 
-  const std::size_t idx = SlotIndex(kind);
-  if (pending_slots_[idx].has_value()) {
+  const std::optional<std::size_t> idx = SlotIndex(kind);
+  if (!idx.has_value()) {
+    return false;
+  }
+
+  if (pending_slots_[idx.value()].has_value()) {
     return false;
   }
 
   const Milliseconds safe_timeout = timeout_ms < 0 ? 0 : timeout_ms;
-  pending_slots_[idx] = PendingActionRecord{
+  pending_slots_[idx.value()] = PendingActionRecord{
       kind,
       sequence,
       now_ms,
@@ -40,29 +49,29 @@ auto PendingCommandTracker::TryBeginAction(
 auto PendingCommandTracker::CancelAction(
     DiscreteActionKind kind,
     InputSequence sequence) -> void {
-  const std::size_t idx = SlotIndex(kind);
-  if (!pending_slots_[idx].has_value()) {
+  const std::optional<std::size_t> idx = SlotIndex(kind);
+  if (!idx.has_value() || !pending_slots_[idx.value()].has_value()) {
     return;
   }
 
-  if (pending_slots_[idx]->request_sequence == sequence) {
-    pending_slots_[idx].reset();
+  if (pending_slots_[idx.value()]->request_sequence == sequence) {
+    pending_slots_[idx.value()].reset();
   }
 }
 
 auto PendingCommandTracker::ApplyAck(
     const CommandAck& ack) -> std::optional<PendingActionRecord> {
-  const std::size_t idx = SlotIndex(ack.action_kind);
-  if (!pending_slots_[idx].has_value()) {
+  const std::optional<std::size_t> idx = SlotIndex(ack.action_kind);
+  if (!idx.has_value() || !pending_slots_[idx.value()].has_value()) {
     return std::nullopt;
   }
 
-  if (pending_slots_[idx]->request_sequence > ack.acknowledged_sequence) {
+  if (pending_slots_[idx.value()]->request_sequence > ack.acknowledged_sequence) {
     return std::nullopt;
   }
 
-  const PendingActionRecord cleared = pending_slots_[idx].value();
-  pending_slots_[idx].reset();
+  const PendingActionRecord cleared = pending_slots_[idx.value()].value();
+  pending_slots_[idx.value()].reset();
   return cleared;
 }
 
@@ -80,6 +89,12 @@ auto PendingCommandTracker::ExpireStale(
     }
   }
   return expired;
+}
+
+auto PendingCommandTracker::ClearAll() -> void {
+  for (std::optional<PendingActionRecord>& slot : pending_slots_) {
+    slot.reset();
+  }
 }
 
 }

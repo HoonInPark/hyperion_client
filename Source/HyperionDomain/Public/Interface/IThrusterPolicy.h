@@ -27,6 +27,7 @@ class HYPERIONDOMAIN_API IThrusterPolicy {
 
   virtual auto EstimateRemainingBurnMs(
       const ThrusterState& thruster,
+      ThrusterManeuver maneuver,
       float throttle_magnitude,
       const ThrusterPolicyConfig& cfg) const -> Milliseconds = 0;
 };

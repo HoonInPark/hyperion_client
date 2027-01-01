@@ -83,6 +83,13 @@ auto SnapshotBuffer::Size() const -> std::size_t {
   return snapshots_.size();
 }
 
+auto SnapshotBuffer::SetCapacity(std::size_t max_snapshots) -> void {
+  max_snapshots_ = max_snapshots < 1 ? 1 : max_snapshots;
+  while (snapshots_.size() > max_snapshots_) {
+    snapshots_.pop_front();
+  }
+}
+
 auto SnapshotBuffer::Clear() -> void {
   snapshots_.clear();
 }
