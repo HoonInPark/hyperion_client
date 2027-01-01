@@ -9,4 +9,4 @@
 | U5 | 프레젠테이션 Diff 계층(`EntityViewDiffer`) | 미구현 | `WorldRenderView` 기반 Spawn/Update/Despawn diff 예정 |
 | U6 | 네트워크 열화 시뮬레이터 & 리플레이 | 미구현 | RTT/지터/패킷손실 프록시 및 녹화·재생 예정 |
 | U7 | UE5 실엔진 바인딩 (`Source/HyperionUnreal/`) | UE5 다운로드 대기 | 완료 후 `Build.cs` 및 Enhanced Input/VFX/HUD 연결 |
-| U8 | 프로토콜 배포 자동화 | `export-protocol.ps1`로 `1.0.0` 번들 수신 완료 | 스키마 동결 시 submodule 또는 공용 레포 승격 검토 |
+| U8 | 프로토콜 배포 자동화 | `export-protocol.ps1`로 `1.0.0` 번들 수신 완료 | `Faction`/`Capture`/`LaserSniper` 필드는 서버 `1.1.0` 스키마 확정 후 `ClientWireCodec`에 매핑 예정 |

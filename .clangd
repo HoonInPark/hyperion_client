@@ -1,0 +1,9 @@
+CompileFlags:
+  CompilationDatabase: build
+  Remove:
+    - -finput-charset=UTF-8
+    - -fexec-charset=UTF-8
+Diagnostics:
+  UnusedIncludes: None
+Index:
+  Background: Build

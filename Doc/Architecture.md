@@ -29,12 +29,15 @@ hyperion_client/
 │  │  ├─ Public/
 │  │  │  ├─ Core/                    # DomainExport, DomainIds(SectorId/MilliG), Math
 │  │  │  ├─ Gravity/                 # Multi-sector, ElevatorTransitPhase, GravityRegime
-│  │  │  ├─ AntiGravity/             # InFlightGrenade, CombatantLifecycle, HitZone
+│  │  │  ├─ AntiGravity/             # InFlightGrenade, CombatantLifecycle(Alive/Eliminated/DownedDbno/Captured), HitZone
+│  │  │  ├─ Faction/                 # Coalition vs Rebel(Earth), BiometricWeaponState, MatchObjectiveState
+│  │  │  ├─ Capture/                 # DBNO capture, Hacker biometric unlock stages, Ally rescue
+│  │  │  ├─ LaserSniper/             # HELIOS-9 suit-battery charge, OpticalShroud, ThermalSpike counter
 │  │  │  ├─ Locomotion/              # ControlMode, ThrusterManeuver, RawPlayerInput
 │  │  │  ├─ Thruster/                # Integer fuel units, reserve cartridges, alerts
-│  │  │  ├─ Replication/             # 5-action CommandAck, WorldSnapshot, DomainEvent
+│  │  │  ├─ Replication/             # 8-action CommandAck, WorldSnapshot, DomainEvent
 │  │  │  ├─ Session/                 # MatchConfig, ClientSessionConfig, ClientDomainSession
-│  │  │  └─ Interface/               # ICommandDispatcher, IDomainEventSink, Policies
+│  │  │  └─ Interface/               # ICommandDispatcher, IDomainEventSink, Policies (8종)
 │  │  └─ Private/
 │  ├─ HyperionNetwork/               # FlatBuffers 코덱 + Winsock2 TCP/UDP 클라이언트
 │  │  ├─ Public/Network/
